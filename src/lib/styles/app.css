@@ -1,0 +1,32 @@
+/*
+ * Tailwind + thème shadcn-svelte. Les couleurs shadcn pointent vers les tokens Klio
+ * (tokens.css reste la seule source des couleurs). Noms --color-* : pas de conflit
+ * avec --muted, qui chez nous est la couleur du texte secondaire.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+/* Styles de base Klio dans la couche « base » : les classes Tailwind des composants passent devant. */
+@import './base.css' layer(base);
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+	--color-background: var(--canvas);
+	--color-foreground: var(--ink);
+	--color-card: var(--surface);
+	--color-card-foreground: var(--ink);
+	--color-popover: var(--surface);
+	--color-popover-foreground: var(--ink);
+	--color-primary: var(--teal);
+	--color-primary-foreground: #ffffff;
+	--color-secondary: var(--surface);
+	--color-secondary-foreground: var(--ink);
+	--color-muted: var(--hover);
+	--color-muted-foreground: var(--muted);
+	--color-accent: var(--teal-nav);
+	--color-accent-foreground: var(--teal-ink);
+	--color-destructive: var(--red);
+	--color-border: var(--border);
+	--color-input: var(--border);
+	--color-ring: var(--teal);
+}

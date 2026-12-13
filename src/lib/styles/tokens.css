@@ -1,27 +1,27 @@
-/* Klio · Quiet Technology : valeurs reprises du design (Styles). Seule source des couleurs. */
+/* Klio · Quiet Technology, fond « lin crème » (choisi le 2026-12-13 à la place du blanc). Seule source des couleurs. */
 :root {
 	--ink: #171717;
 	--ink-soft: #404040;
 	--muted: #6b6b6b;
 	--faint: #a3a3a3;
-	--canvas: #fafafa;
-	--surface: #ffffff;
-	--hover: #f5f5f5;
-	--border: #e5e5e5;
-	--border-soft: #efefef;
+	--canvas: #f5efe4;
+	--surface: #fbf8f2;
+	--hover: #efe7d9;
+	--border: #e4d9c6;
+	--border-soft: #ece3d4;
 
 	--teal: #51696b;
 	--teal-hover: #415658;
 	--teal-ink: #2f4748;
 	--teal-tint: #e3eceb;
-	--teal-nav: #e8efee;
+	--teal-nav: #e6ebe4;
 	--linen: #ebd8ba;
 	--linen-tint: #f3e8d2;
 	--linen-ink: #7a5b22;
 	--rose-tint: #f8e3e0;
 	--red: #b3261e;
 	--red-tint: #fbe0dc;
-	--stone-tint: #eeeeee;
+	--stone-tint: #ece5d8;
 
 	--font-serif: 'Fraunces Variable', Georgia, serif;
 	--font-sans: 'Inter Variable', system-ui, sans-serif;

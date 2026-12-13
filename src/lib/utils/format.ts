@@ -40,3 +40,25 @@ export function shortUrl(url: string, max = 48) {
 /** 0x7f3a…c21e */
 export const shortHash = (hash: string, size = 4) =>
 	hash.length > size * 2 + 4 ? `${hash.slice(0, size + 2)}…${hash.slice(-size)}` : hash;
+
+/** Variation en % par rapport à la période précédente ; null si rien à comparer. */
+export function formatDelta(current: number, previous: number): string | null {
+	if (!previous) return null;
+	const pct = ((current - previous) / previous) * 100;
+	return `${pct >= 0 ? '+' : ''}${pct.toFixed(Math.abs(pct) < 10 ? 1 : 0)}%`;
+}
+
+/** Montant en unités mineures (centimes) → « €12.50 ». */
+export const formatMoney = (minor: number, currency: string | null) =>
+	new Intl.NumberFormat('en', { style: 'currency', currency: currency ?? 'EUR' }).format(minor / 100);
+
+/** Valeur pour <input type="datetime-local"> (heure locale), et l'inverse. */
+export const toLocalInput = (iso: string | null | undefined) => {
+	if (!iso) return '';
+	const d = new Date(iso);
+	return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+export const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null);
+
+/** « 1 visitor », « 3 visitors ». */
+export const plural = (n: number, word: string) => `${integer.format(n)} ${word}${n === 1 ? '' : 's'}`;

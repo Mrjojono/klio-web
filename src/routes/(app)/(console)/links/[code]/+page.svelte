@@ -1,0 +1,115 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { clicksCsvUrl, getLink, getLinkStats, qrUrl } from '#lib/features/links/api.ts';
+	import LiveClicks from '#lib/features/live/components/LiveClicks.svelte';
+	import ClicksTable from '#lib/features/links/components/ClicksTable.svelte';
+	import ConversionsTable from '#lib/features/links/components/ConversionsTable.svelte';
+	import LinkActions from '#lib/features/links/components/LinkActions.svelte';
+	import LinkSettings from '#lib/features/links/components/LinkSettings.svelte';
+	import RoutingEditor from '#lib/features/links/components/RoutingEditor.svelte';
+	import StatusBadge from '#lib/features/links/components/StatusBadge.svelte';
+	import WebhookCard from '#lib/features/links/components/WebhookCard.svelte';
+	import Breakdown from '#lib/ui/Breakdown.svelte';
+	import Card from '#lib/ui/Card.svelte';
+	import ClickChart from '#lib/ui/ClickChart.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
+	import Notice from '#lib/ui/Notice.svelte';
+	import { formatDateTime, formatInt, formatRelative, plural } from '#lib/utils/format.ts';
+	import { resource } from '#lib/utils/resource.svelte.ts';
+
+	const code = $derived(page.params.code!);
+	const link = resource(() => getLink(code));
+	const stats = resource(() => getLinkStats(code, { interval: 'day' }));
+	const verifyUrl = (shortUrl: string) => `${new URL(shortUrl).origin}/verify/${code}`;
+</script>
+
+<nav class="crumbs muted"><a href="/links">Links</a> / <span class="mono">/{code}</span></nav>
+
+{#if link.error}
+	<Notice title={link.error.status === 404 ? 'Link not found' : 'Could not load this link'}>{link.error.message}</Notice>
+{:else if link.data}
+	{@const l = link.data}
+	<header>
+		<div>
+			<h1><span class="mono">{l.shortUrl.replace(/^https?:\/\//, '')}</span> <StatusBadge status={l.status} /></h1>
+			<p class="muted">A short link to <a href={l.targetUrl} target="_blank" rel="noreferrer">{l.targetUrl}</a></p>
+		</div>
+		<LinkActions link={l} onchange={link.set} />
+	</header>
+
+	{#if l.status === 'BLOCKED'}
+		<Notice title="Blocked for safety">Reason: {l.security.blockedReason ?? 'unknown'} · {formatDateTime(l.security.blockedAt)}</Notice>
+	{/if}
+
+	<div class="grid">
+		<Card title="Clicks">
+			{#if stats.data}
+				<p class="big">{formatInt(stats.data.summary.clicks)} <span class="muted">{stats.data.summary.clicks === 1 ? 'click' : 'clicks'} · {plural(stats.data.summary.uniqueVisitors, 'visitor')}</span></p>
+				<ClickChart series={stats.data.timeseries} />
+			{:else if stats.error}
+				<Notice>{stats.error.message}</Notice>
+			{/if}
+		</Card>
+		<Card title="Scan to open">
+			<img src={qrUrl(l, 200)} alt="QR code" width="200" height="200" />
+			<dl>
+				<dt>Created</dt><dd>{formatDateTime(l.createdAt)}</dd>
+				<dt>Last click</dt><dd>{formatRelative(stats.data?.summary.lastClickAt)}</dd>
+				<dt>Limits</dt><dd>{l.maxClicks ? `${formatInt(l.clicksRemaining ?? 0)} clicks left` : 'No click limit'} · {l.expiresAt ? `expires ${formatDateTime(l.expiresAt)}` : 'no expiry'}</dd>
+				<dt>Risk score</dt><dd>{l.security.riskScore ?? '—'} / 100 · scanned {formatRelative(l.security.lastScanAt)}</dd>
+				{#if l.publicStats}
+					<dt>Public</dt><dd><a href={verifyUrl(l.shortUrl)} target="_blank" rel="noreferrer">Verification page <Icon name="external" size={12} /></a></dd>
+				{/if}
+			</dl>
+		</Card>
+	</div>
+
+	{#if stats.data}
+		{@const b = stats.data.breakdowns}
+		<div class="grid3">
+			<Card title="Countries"><Breakdown rows={b.country} /></Card>
+			<Card title="Regions"><Breakdown rows={b.region} /></Card>
+			<Card title="Languages"><Breakdown rows={b.language} /></Card>
+			<Card title="Networks"><Breakdown rows={b.asOrg} empty="Needs the ASN database (bun run geo:download)." /></Card>
+			<Card title="Devices"><Breakdown rows={b.device} /></Card>
+			<Card title="Sources"><Breakdown rows={b.utmSource.length ? b.utmSource : b.refererHost} /></Card>
+		</div>
+	{/if}
+
+	<Card title="Live"><LiveClicks {code} /></Card>
+
+	<Card title="Recent clicks" padded={false}>
+		{#snippet actions()}
+			<a class="more" href={clicksCsvUrl(code)} download><Icon name="download" size={14} /> Export CSV</a>
+		{/snippet}
+		<ClicksTable {code} />
+	</Card>
+
+	<Card title="Settings"><LinkSettings link={l} onsaved={link.set} /></Card>
+	<Card title="Routing"><RoutingEditor link={l} onsaved={link.set} /></Card>
+	<Card title="Webhook"><WebhookCard link={l} onchange={link.set} /></Card>
+
+	{#if l.trackConversions}
+		<Card title="Conversions" padded={false}><ConversionsTable {code} /></Card>
+	{/if}
+{/if}
+
+<style>
+	.crumbs { font-size: 13px; }
+	.crumbs a { color: var(--muted); }
+	header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+	h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0; font-size: 28px; font-weight: 400; overflow-wrap: anywhere; }
+	h1 .mono { min-width: 0; }
+	header p { margin: 6px 0 0; }
+	.grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+	.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+	.big { margin: 0 0 16px; font-size: 28px; font-weight: 600; }
+	.big span { font-size: 14px; font-weight: 400; }
+	img { display: block; margin: 0 auto 16px; background: #fff; border-radius: var(--radius); }
+	dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
+	dt { color: var(--muted); }
+	dd { margin: 0; }
+	.more { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+	@media (max-width: 1000px) { .grid, .grid3 { grid-template-columns: 1fr; } }
+	@media (max-width: 640px) { h1 { font-size: 20px; } }
+</style>

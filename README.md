@@ -11,7 +11,7 @@ cp .env.example .env            # KLIO_API_URL = URL du backend Klio
 bun run dev                     # http://127.0.0.1:5173 (/api est relayé vers le backend)
 ```
 
-Connexion avec l'`ADMIN_API_KEY` du backend. Elle est échangée contre un cookie de session `httpOnly`, et n'est jamais stockée dans le navigateur.
+Connexion avec l'`ADMIN_API_KEY` du backend. Lancer aussi les workers du backend (`bun run dev:all` dans `klio`) : sans eux, pas d'ancrage, de webhooks ni de synchronisation des flux. Elle est échangée contre un cookie de session `httpOnly`, et n'est jamais stockée dans le navigateur.
 
 | Commande | Rôle |
 |---|---|
@@ -30,7 +30,7 @@ src/
 │  │  ├─ client.ts             openapi-fetch + anti-CSRF + 401 → /login, unwrap()
 │  │  ├─ errors.ts             ApiError { status, code, message }
 │  │  └─ types.ts              ApiResponse / ApiBody / ApiQuery<chemin, méthode>
-│  ├─ features/<domaine>/      auth, links, security, audit, shell…
+│  ├─ features/<domaine>/      auth, overview, links, campaigns, security, anchoring, audit, shell
 │  │  ├─ api.ts                fonctions d'appel, une par endpoint
 │  │  ├─ types.ts              alias de types tirés du schéma
 │  │  ├─ *.ts                  libellés, correspondances (statut → teinte…)
@@ -45,8 +45,10 @@ src/
 │  │  └─ format.ts             nombres, dates, URL, empreintes
 │  └─ styles/                  tokens.css (seule source des couleurs) + base.css
 └─ routes/
-   ├─ login/
-   └─ (app)/                   garde de session + barre latérale ; une page = assemblage de composants
+   ├─ login/                   sans habillage
+   └─ (app)/                   garde de session (+layout.ts), sans habillage
+      ├─ (focus)/              barre du haut + pied de page : création rapide `/`
+      └─ (console)/            barre latérale : dashboard, analytics, liens, campagnes, sécurité, ancrage, audit
 ```
 
 ## Règles
@@ -57,7 +59,9 @@ src/
 4. **Petits fichiers** : un composant fait une chose. Au-delà de ~150 lignes, on découpe.
 5. **Couleurs** : uniquement les variables de `tokens.css`. Les états utilisent les teintes `Tone` (`teal`, `linen`, `rose`, `red`, `stone`).
 6. **Imports** : alias `#lib/…` avec l'extension (`#lib/utils/format.ts`, `#lib/utils/paged.svelte.ts`). SvelteKit 3 utilise les « subpath imports » de Node.
-7. **Nouvelle page** : `routes/(app)/<page>/+page.svelte`, une entrée dans `features/shell/nav.ts`, et si besoin un dossier `features/<domaine>/`.
+7. **Nouvelle page** : `routes/(app)/(console)/<page>/+page.svelte` et une entrée dans `features/shell/nav.ts`. Un écran sans barre latérale va dans `(focus)/`. Une page publique sans session (vérification…) se crée hors de `(app)/`, et si besoin un dossier `features/<domaine>/`.
+8. **Composants de formulaire** : shadcn-svelte (bits-ui + Tailwind 4), générés dans `src/lib/components/ui/` par `bunx shadcn-svelte@latest add <nom>`. Les pages n'importent pas ces composants directement : elles passent par les enveloppes Klio de `ui/` (`TextField`, `Select`, `Checkbox`, `TextArea`, `Button`), qui ajoutent libellé, aide et erreur. Le thème shadcn (`styles/app.css`) pointe vers `tokens.css`. `base.css` est dans la couche CSS `base`, donc les classes Tailwind passent devant.
+9. **Largeur** : dans la console, les formulaires prennent toute la largeur de leur carte ou de la page. Seuls la connexion et la création rapide restent centrées.
 
 ## Production
 
@@ -68,4 +72,4 @@ location /api/ { proxy_pass http://klio-backend:3000; }
 location /     { try_files $uri /200.html; }
 ```
 
-Logo : déposer le fichier du design dans `static/logo.png`. Sinon, un « K » est affiché.
+Logo : `static/logo.png` (128 px), `favicon.png` et `apple-touch-icon.png`, tirés du logo 512 px du design.

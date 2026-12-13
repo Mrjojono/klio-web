@@ -11,7 +11,21 @@ export const ICONS = {
 	log: 'M4 6h16M4 12h16M4 18h10',
 	anchor: 'M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 8v13M5 13a7 7 0 0 0 14 0M8 11h8',
 	out: 'M15 4h4v16h-4M10 16l4-4-4-4M14 12H4',
-	check: 'M5 12l5 5L20 7'
+	menu: 'M4 7h16M4 12h16M4 17h16',
+	close: 'M6 6l12 12M18 6L6 18',
+	check: 'M5 12l5 5L20 7',
+	mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+	flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+	feed: 'M5 19a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16',
+	webhook: 'M9 8a3 3 0 1 1 5 2l-3 5M15 16h-5M17 13a3 3 0 1 1-2 5M7 13a3 3 0 1 0 3 5',
+	trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+	refresh: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
+	play: 'M7 4l13 8-13 8z',
+	stop: 'M6 6h12v12H6z',
+	download: 'M12 4v12M7 11l5 5 5-5M5 20h14',
+	external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+	pause: 'M8 5v14M16 5v14',
+	cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5'
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -18,6 +18,7 @@
 		height: 24px;
 		padding: 0 10px;
 		border-radius: var(--radius-sm);
+		font-family: var(--font-sans);
 		font-size: 12px;
 		font-weight: 500;
 		white-space: nowrap;

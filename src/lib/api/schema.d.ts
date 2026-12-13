@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** État de la session */
+        /** Session status */
         get: {
             parameters: {
                 query?: never;
@@ -52,7 +52,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ouvrir une session (console web) */
+        /** Open a session (web console) */
         post: {
             parameters: {
                 query?: never;
@@ -151,7 +151,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lister les liens (pagination par curseur) */
+        /** List links (cursor pagination) */
         get: {
             parameters: {
                 query?: {
@@ -228,7 +228,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Créer un lien */
+        /** Create a link */
         post: {
             parameters: {
                 query?: never;
@@ -241,9 +241,9 @@ export interface paths {
                     "application/json": {
                         /** Format: uri */
                         targetUrl: string;
-                        /** @description Code personnalisé, 3 à 64 caractères [A-Za-z0-9_-] */
+                        /** @description Custom code, 3 to 64 characters [A-Za-z0-9_-] */
                         alias?: string;
-                        /** @description Titre de l'aperçu (Open Graph) montré aux réseaux sociaux */
+                        /** @description Preview title (Open Graph) shown by social networks */
                         title?: string;
                         description?: string;
                         /** Format: uri */
@@ -257,7 +257,7 @@ export interface paths {
                             term?: string;
                             content?: string;
                         };
-                        /** @description Routage : règles pays/appareil/OS (première qui correspond) puis variantes A/B pondérées */
+                        /** @description Routing: country/device/OS rules (first match wins), then weighted A/B variants */
                         routing?: {
                             rules?: {
                                 /** Format: uri */
@@ -279,7 +279,7 @@ export interface paths {
                         maxClicks?: number;
                         /** Format: uri */
                         webhookUrl?: string;
-                        /** @description Généré automatiquement si absent */
+                        /** @description Generated automatically when omitted */
                         webhookSecret?: string;
                     };
                 };
@@ -357,7 +357,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Créer jusqu'à 100 liens */
+        /** Create up to 100 links */
         post: {
             parameters: {
                 query?: never;
@@ -371,9 +371,9 @@ export interface paths {
                         links: {
                             /** Format: uri */
                             targetUrl: string;
-                            /** @description Code personnalisé, 3 à 64 caractères [A-Za-z0-9_-] */
+                            /** @description Custom code, 3 to 64 characters [A-Za-z0-9_-] */
                             alias?: string;
-                            /** @description Titre de l'aperçu (Open Graph) montré aux réseaux sociaux */
+                            /** @description Preview title (Open Graph) shown by social networks */
                             title?: string;
                             description?: string;
                             /** Format: uri */
@@ -387,7 +387,7 @@ export interface paths {
                                 term?: string;
                                 content?: string;
                             };
-                            /** @description Routage : règles pays/appareil/OS (première qui correspond) puis variantes A/B pondérées */
+                            /** @description Routing: country/device/OS rules (first match wins), then weighted A/B variants */
                             routing?: {
                                 rules?: {
                                     /** Format: uri */
@@ -409,7 +409,7 @@ export interface paths {
                             maxClicks?: number;
                             /** Format: uri */
                             webhookUrl?: string;
-                            /** @description Généré automatiquement si absent */
+                            /** @description Generated automatically when omitted */
                             webhookSecret?: string;
                         }[];
                     };
@@ -501,7 +501,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -572,7 +572,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -590,18 +590,18 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Modifier un lien (null efface un champ) */
+        /** Update a link (null clears a field) */
         patch: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
             };
-            /** @description Champ absent : inchangé. Champ à null : effacé. */
+            /** @description Omitted field: unchanged. Field set to null: cleared. */
             requestBody: {
                 content: {
                     "application/json": {
@@ -613,7 +613,7 @@ export interface paths {
                         imageUrl?: string | null;
                         tags?: string[];
                         password?: string | null;
-                        /** @description Routage : règles pays/appareil/OS (première qui correspond) puis variantes A/B pondérées */
+                        /** @description Routing: country/device/OS rules (first match wins), then weighted A/B variants */
                         routing?: {
                             rules?: {
                                 /** Format: uri */
@@ -698,6 +698,125 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All links: totals, time series, top links, breakdowns (default: last 7 days) */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    interval?: "hour" | "day";
+                    includeBots?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            range: {
+                                /** Format: date-time */
+                                from: string;
+                                /** Format: date-time */
+                                to: string;
+                                includeBots: boolean;
+                                /** @enum {string} */
+                                interval: "hour" | "day";
+                            };
+                            summary: {
+                                clicks: number;
+                                uniqueVisitors: number;
+                                botClicks: number;
+                                /** Format: date-time */
+                                firstClickAt: string | null;
+                                /** Format: date-time */
+                                lastClickAt: string | null;
+                            };
+                            previous: {
+                                clicks: number;
+                                uniqueVisitors: number;
+                            };
+                            timeseries: {
+                                /** Format: date-time */
+                                bucket: string;
+                                clicks: number;
+                                uniqueVisitors: number;
+                            }[];
+                            links: {
+                                total: number;
+                                active: number;
+                                disabled: number;
+                                expired: number;
+                                blocked: number;
+                            };
+                            topLinks: {
+                                linkId: string;
+                                code: string;
+                                targetUrl: string;
+                                clicks: number;
+                                uniqueVisitors: number;
+                            }[];
+                            breakdowns: {
+                                country: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                device: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                browser: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                os: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                refererHost: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                language: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                asOrg: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                network: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/links/{ref}/stats": {
         parameters: {
             query?: never;
@@ -705,7 +824,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Statistiques : totaux, série temporelle, répartitions, conversions, webhooks */
+        /** Statistics: totals, time series, breakdowns, conversions, webhooks */
         get: {
             parameters: {
                 query?: {
@@ -717,7 +836,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -795,6 +914,26 @@ export interface paths {
                                     value: string;
                                     clicks: number;
                                 }[];
+                                region: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                language: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                asOrg: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                network: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                utmSource: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
                             };
                             conversions: {
                                 totals: {
@@ -836,7 +975,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Journal détaillé des clics (plus récents d'abord) */
+        /** Detailed click log (most recent first) */
         get: {
             parameters: {
                 query?: {
@@ -848,7 +987,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -872,15 +1011,31 @@ export interface paths {
                                 country: string | null;
                                 countryCode: string | null;
                                 city: string | null;
+                                region: string | null;
+                                timezone: string | null;
+                                asn: number | null;
+                                asOrg: string | null;
+                                /**
+                                 * @description hosting: data center, almost always an automated scanner
+                                 * @enum {string|null}
+                                 */
+                                network: "isp" | "mobile" | "hosting" | "proxy" | null;
+                                language: string | null;
                                 userAgent: string | null;
                                 browser: string | null;
+                                browserVersion: string | null;
                                 os: string | null;
+                                osVersion: string | null;
                                 device: string | null;
+                                deviceModel: string | null;
                                 referer: string | null;
                                 refererHost: string | null;
                                 isBot: boolean;
                                 destinationUrl: string | null;
                                 variant: string | null;
+                                utmSource: string | null;
+                                utmMedium: string | null;
+                                utmCampaign: string | null;
                                 anchored: boolean;
                             }[];
                             nextCursor: string | null;
@@ -904,7 +1059,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Export CSV de tous les clics */
+        /** CSV export of all clicks */
         get: {
             parameters: {
                 query?: {
@@ -914,7 +1069,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -945,11 +1100,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Flux temps réel des clics (Server-Sent Events) */
+        /** Real-time click stream (Server-Sent Events) */
         get: {
             parameters: {
                 query?: {
-                    /** @description id ou code : filtre sur un lien */
+                    /** @description id or code: filter on one link */
                     link?: string;
                 };
                 header?: never;
@@ -984,7 +1139,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Enregistrer une conversion (lead, vente) pour un clic */
+        /** Record a conversion (lead, sale) for a click */
         post: {
             parameters: {
                 query?: never;
@@ -997,16 +1152,16 @@ export interface paths {
                     "application/json": {
                         /**
                          * Format: uuid
-                         * @description Valeur du paramètre klio_id reçu sur la page de destination
+                         * @description Value of the klio_id parameter received on the destination page
                          */
                         clickId: string;
                         /** @enum {string} */
                         type: "LEAD" | "SALE" | "CUSTOM";
                         name?: string;
-                        /** @description En unités mineures (centimes) */
+                        /** @description In minor units (cents) */
                         amount?: number;
                         currency?: string;
-                        /** @description Identifiant côté client : rend l'appel idempotent */
+                        /** @description Client-side identifier: makes the call idempotent */
                         externalId?: string;
                         metadata?: {
                             [key: string]: unknown;
@@ -1037,6 +1192,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Conversions of a link */
         get: {
             parameters: {
                 query?: {
@@ -1046,7 +1202,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -1058,7 +1214,27 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                linkId: string;
+                                clickId: string;
+                                /** @enum {string} */
+                                type: "LEAD" | "SALE" | "CUSTOM";
+                                name: string | null;
+                                amount: number | null;
+                                currency: string | null;
+                                externalId: string | null;
+                                metadata: {
+                                    [key: string]: unknown;
+                                } | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
                 };
             };
         };
@@ -1078,13 +1254,13 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Configurer le webhook (secret généré si absent, renvoyé une seule fois) */
+        /** Configure the webhook (secret generated when omitted, returned once) */
         put: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -1104,7 +1280,55 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string;
+                            shortUrl: string;
+                            targetUrl: string;
+                            title: string | null;
+                            description: string | null;
+                            imageUrl: string | null;
+                            tags: string[];
+                            hasPassword: boolean;
+                            routing: {
+                                rules?: {
+                                    url: string;
+                                    countries?: string[];
+                                    devices?: ("mobile" | "tablet" | "desktop" | "other")[];
+                                    os?: string[];
+                                }[];
+                                variants?: {
+                                    url: string;
+                                    weight: number;
+                                }[];
+                            } | null;
+                            trackConversions: boolean;
+                            publicStats: boolean;
+                            /** Format: date-time */
+                            expiresAt: string | null;
+                            maxClicks: number | null;
+                            clickCount: number;
+                            clicksRemaining: number | null;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "EXPIRED" | "DISABLED" | "BLOCKED";
+                            security: {
+                                riskScore: number | null;
+                                /** Format: date-time */
+                                lastScanAt: string | null;
+                                blockedReason: string | null;
+                                /** Format: date-time */
+                                blockedAt: string | null;
+                            };
+                            webhookUrl: string | null;
+                            webhookConfigured: boolean;
+                            webhookSecret?: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
                 };
             };
         };
@@ -1114,7 +1338,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -1144,13 +1368,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Envoyer un événement webhook.test */
+        /** Send a webhook.test event */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -1158,11 +1382,29 @@ export interface paths {
             requestBody?: never;
             responses: {
                 /** @description Default Response */
-                200: {
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            id: string;
+                            event: string;
+                            clickId: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "DELIVERED" | "FAILED";
+                            attempts: number;
+                            lastStatusCode: number | null;
+                            lastError: string | null;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            payload: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
                 };
             };
         };
@@ -1179,6 +1421,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Webhook deliveries of a link */
         get: {
             parameters: {
                 query?: {
@@ -1188,7 +1431,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -1200,7 +1443,28 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                event: string;
+                                clickId: string | null;
+                                /** @enum {string} */
+                                status: "PENDING" | "DELIVERED" | "FAILED";
+                                attempts: number;
+                                lastStatusCode: number | null;
+                                lastError: string | null;
+                                /** Format: date-time */
+                                deliveredAt: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
                 };
             };
         };
@@ -1221,12 +1485,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Send a delivery again */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                     id: string;
                 };
@@ -1235,11 +1500,16 @@ export interface paths {
             requestBody?: never;
             responses: {
                 /** @description Default Response */
-                200: {
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            queued: true;
+                        };
+                    };
                 };
             };
         };
@@ -1256,6 +1526,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Anchoring batches (most recent first) */
         get: {
             parameters: {
                 query?: {
@@ -1273,7 +1544,32 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                merkleRoot: string;
+                                leafCount: number;
+                                /** Format: date-time */
+                                fromClickedAt: string | null;
+                                /** Format: date-time */
+                                toClickedAt: string | null;
+                                status: string;
+                                chainId: number | null;
+                                contractAddress: string | null;
+                                txHash: string | null;
+                                blockNumber: string | null;
+                                /** Format: date-time */
+                                anchoredAt: string | null;
+                                explorerUrl: string | null;
+                                error: string | null;
+                                auditCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
                 };
             };
         };
@@ -1308,7 +1604,29 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            id: string;
+                            merkleRoot: string;
+                            leafCount: number;
+                            /** Format: date-time */
+                            fromClickedAt: string | null;
+                            /** Format: date-time */
+                            toClickedAt: string | null;
+                            status: string;
+                            chainId: number | null;
+                            contractAddress: string | null;
+                            txHash: string | null;
+                            blockNumber: string | null;
+                            /** Format: date-time */
+                            anchoredAt: string | null;
+                            explorerUrl: string | null;
+                            error: string | null;
+                            auditCount: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
                 };
             };
         };
@@ -1329,7 +1647,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Lancer un lot d'ancrage maintenant (sinon : ANCHOR_CRON) */
+        /** Run an anchoring batch now (otherwise: ANCHOR_CRON) */
         post: {
             parameters: {
                 query?: never;
@@ -1340,11 +1658,16 @@ export interface paths {
             requestBody?: never;
             responses: {
                 /** @description Default Response */
-                200: {
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            queued: true;
+                        };
+                    };
                 };
             };
         };
@@ -1361,14 +1684,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Journal d'audit de sécurité (ancré avec les clics) */
+        /** Security audit log (anchored with clicks) */
         get: {
             parameters: {
                 query?: {
                     limit?: number;
                     cursor?: string;
                     kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert";
-                    /** @description id du lien, de l'analyse, du signalement… */
+                    /** @description id of the link, scan, report… */
                     subjectId?: string;
                 };
                 header?: never;
@@ -1419,7 +1742,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Preuve qu'une décision de sécurité est journalisée et intacte (et vérification on-chain) */
+        /** Proof that a security decision is logged and unaltered (with on-chain check) */
         get: {
             parameters: {
                 query?: never;
@@ -1436,7 +1759,58 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            leafEncoding: string;
+                            digestEncoding: string;
+                            entry: {
+                                id: string;
+                                kind: string;
+                                subjectType: string;
+                                subjectId: string;
+                                /** Format: date-time */
+                                occurredAt: string;
+                                occurredAtMs: number;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                                payloadDigest: string;
+                            };
+                            leaf: string;
+                            leafIndex: number;
+                            proof: string[];
+                            root: string;
+                            payloadIntact: boolean;
+                            entryIntact: boolean;
+                            validProof: boolean;
+                            onChain: {
+                                /** Format: date-time */
+                                anchoredAt: string | null;
+                                verified: boolean;
+                            } | null;
+                            anchor: {
+                                id: string;
+                                merkleRoot: string;
+                                leafCount: number;
+                                /** Format: date-time */
+                                fromClickedAt: string | null;
+                                /** Format: date-time */
+                                toClickedAt: string | null;
+                                status: string;
+                                chainId: number | null;
+                                contractAddress: string | null;
+                                txHash: string | null;
+                                blockNumber: string | null;
+                                /** Format: date-time */
+                                anchoredAt: string | null;
+                                explorerUrl: string | null;
+                                error: string | null;
+                                auditCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                        };
+                    };
                 };
             };
         };
@@ -1455,7 +1829,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Preuve d'inclusion d'un clic (et vérification on-chain) */
+        /** Inclusion proof of a click (with on-chain check) */
         get: {
             parameters: {
                 query?: never;
@@ -1493,7 +1867,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Analyser une URL : destination finale, score, signaux, capture d'écran */
+        /** Scan a URL: final destination, score, signals, screenshot */
         post: {
             parameters: {
                 query?: never;
@@ -1507,7 +1881,7 @@ export interface paths {
                         /** Format: uri */
                         url: string;
                         /**
-                         * @description Capture d'écran (nécessite SCREENSHOT_URL)
+                         * @description Screenshot (requires SCREENSHOT_URL)
                          * @default true
                          */
                         screenshot?: boolean;
@@ -1565,7 +1939,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Analyse groupée rapide (passerelles mail : module rspamd, filtres) */
+        /** Fast batch scan (mail gateways: rspamd module, filters) */
         post: {
             parameters: {
                 query?: never;
@@ -1725,7 +2099,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Convertir des URL en liens protégés /s/… (intégrations, modules mail) */
+        /** Convert URLs into protected /s/… links (integrations, mail modules) */
         post: {
             parameters: {
                 query?: never;
@@ -1766,8 +2140,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Réécrire les liens d'un e-mail brut (Content-Type: message/rfc822)
-         * @description Renvoie le message modifié. En-tête x-klio-rewritten : nombre de liens réécrits.
+         * Rewrite the links of a raw e-mail (Content-Type: message/rfc822)
+         * @description Returns the modified message. Header x-klio-rewritten: number of rewritten links.
          */
         post: {
             parameters: {
@@ -1802,7 +2176,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Vérificateur par e-mail : analyse les liens d'un message transféré et répond à l'expéditeur */
+        /** E-mail checker: scans the links of a forwarded message and replies to the sender */
         post: {
             parameters: {
                 query?: never;
@@ -1834,7 +2208,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Décisions prises au clic */
+        /** Click-time security decisions */
         get: {
             parameters: {
                 query?: {
@@ -1938,7 +2312,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** État des flux de menaces */
+        /** Threat feed status */
         get: {
             parameters: {
                 query?: never;
@@ -1953,7 +2327,15 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            feeds: {
+                                name: string;
+                                entries: number;
+                                syncedAt: string | null;
+                            }[];
+                        };
+                    };
                 };
             };
         };
@@ -1974,6 +2356,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Sync threat feeds now */
         post: {
             parameters: {
                 query?: never;
@@ -1984,11 +2367,16 @@ export interface paths {
             requestBody?: never;
             responses: {
                 /** @description Default Response */
-                200: {
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            queued: true;
+                        };
+                    };
                 };
             };
         };
@@ -2005,7 +2393,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Rôles du contrat d'ancrage et état de la surveillance */
+        /** Anchoring contract roles and monitoring status */
         get: {
             parameters: {
                 query?: never;
@@ -2020,7 +2408,23 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            configured: true;
+                            chainId: number;
+                            contractAddress: string;
+                            owner: string;
+                            pendingOwner: string | null;
+                            anchorer: string;
+                            anchorerEnabled: boolean;
+                            ownerIsHotKey: boolean;
+                            watchedUpToBlock: string | null;
+                        } | {
+                            /** @enum {boolean} */
+                            configured: false;
+                        };
+                    };
                 };
             };
         };
@@ -2041,6 +2445,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Check the contract events now */
         post: {
             parameters: {
                 query?: never;
@@ -2051,11 +2456,32 @@ export interface paths {
             requestBody?: never;
             responses: {
                 /** @description Default Response */
-                200: {
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            queued: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: string;
+                                message: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
                 };
             };
         };
@@ -2074,13 +2500,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Réanalyser les destinations d'un lien */
+        /** Rescan the destinations of a link */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description id (UUID) ou code court */
+                    /** @description id (UUID) or short code */
                     ref: string;
                 };
                 cookie?: never;
@@ -2092,7 +2518,84 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            link: {
+                                id: string;
+                                code: string;
+                                shortUrl: string;
+                                targetUrl: string;
+                                title: string | null;
+                                description: string | null;
+                                imageUrl: string | null;
+                                tags: string[];
+                                hasPassword: boolean;
+                                routing: {
+                                    rules?: {
+                                        url: string;
+                                        countries?: string[];
+                                        devices?: ("mobile" | "tablet" | "desktop" | "other")[];
+                                        os?: string[];
+                                    }[];
+                                    variants?: {
+                                        url: string;
+                                        weight: number;
+                                    }[];
+                                } | null;
+                                trackConversions: boolean;
+                                publicStats: boolean;
+                                /** Format: date-time */
+                                expiresAt: string | null;
+                                maxClicks: number | null;
+                                clickCount: number;
+                                clicksRemaining: number | null;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "EXPIRED" | "DISABLED" | "BLOCKED";
+                                security: {
+                                    riskScore: number | null;
+                                    /** Format: date-time */
+                                    lastScanAt: string | null;
+                                    blockedReason: string | null;
+                                    /** Format: date-time */
+                                    blockedAt: string | null;
+                                };
+                                webhookUrl: string | null;
+                                webhookConfigured: boolean;
+                                webhookSecret?: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            blocked: boolean;
+                            riskScore: number | null;
+                            scans: {
+                                id: string;
+                                url: string;
+                                finalUrl: string | null;
+                                /** @enum {string} */
+                                verdict: "ALLOW" | "WARN" | "BLOCK";
+                                score: number;
+                                signals: {
+                                    source: string;
+                                    code: string;
+                                    score: number;
+                                    detail?: string;
+                                    critical?: boolean;
+                                }[];
+                                chain: {
+                                    url: string;
+                                    status: number | null;
+                                }[];
+                                incomplete: string[];
+                                trigger: string;
+                                durationMs: number;
+                                screenshotUrl: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
                 };
             };
         };
@@ -2109,6 +2612,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Abuse reports sent by visitors */
         get: {
             parameters: {
                 query?: {
@@ -2128,7 +2632,25 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                linkId: string;
+                                /** @enum {string} */
+                                reason: "phishing" | "malware" | "spam" | "scam" | "other";
+                                details: string | null;
+                                /** @enum {string} */
+                                status: "OPEN" | "DISMISSED" | "ACTIONED";
+                                resolution: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                resolvedAt: string | null;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
                 };
             };
         };
@@ -2149,7 +2671,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Classer un signalement (dismiss) ou bloquer le lien (block) */
+        /** Dismiss a report or block the link */
         post: {
             parameters: {
                 query?: never;
@@ -2174,7 +2696,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            resolved: number;
+                        };
+                    };
                 };
             };
         };
@@ -2191,6 +2717,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List campaigns */
         get: {
             parameters: {
                 query?: {
@@ -2208,14 +2735,38 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                status: "DRAFT" | "RUNNING" | "ENDED";
+                                subject: string;
+                                fromName: string;
+                                fromEmail: string;
+                                trainingUrl: string | null;
+                                anonymized: boolean;
+                                authorizedBy: string;
+                                /** Format: date-time */
+                                employeesInformedAt: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                launchedAt: string | null;
+                                /** Format: date-time */
+                                endedAt: string | null;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
                 };
             };
         };
         put?: never;
         /**
-         * Créer une campagne (brouillon)
-         * @description Exige une autorisation nommée et la date d'information des employés. Le lien mène à une page de formation : aucun identifiant n'est jamais collecté.
+         * Create a campaign (draft)
+         * @description Requires a named authorization and the date employees were informed. The link leads to a training page: no credentials are ever collected.
          */
         post: {
             parameters: {
@@ -2237,19 +2788,19 @@ export interface paths {
                         text?: string;
                         /**
                          * Format: uri
-                         * @description Page de formation externe ; sinon page intégrée
+                         * @description External training page; otherwise the built-in page
                          */
                         trainingUrl?: string;
                         /**
-                         * @description Résultats agrégés uniquement (recommandé)
+                         * @description Aggregated results only (recommended)
                          * @default true
                          */
                         anonymized?: boolean;
-                        /** @description Qui a autorisé l'exercice (direction, RSSI) */
+                        /** @description Who authorized the exercise (management, CISO) */
                         authorizedBy: string;
                         /**
                          * Format: date-time
-                         * @description Date à laquelle les employés ont été informés des exercices
+                         * @description Date employees were informed that exercises take place
                          */
                         employeesInformedAt: string;
                     };
@@ -2257,11 +2808,32 @@ export interface paths {
             };
             responses: {
                 /** @description Default Response */
-                200: {
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "RUNNING" | "ENDED";
+                            subject: string;
+                            fromName: string;
+                            fromEmail: string;
+                            trainingUrl: string | null;
+                            anonymized: boolean;
+                            authorizedBy: string;
+                            /** Format: date-time */
+                            employeesInformedAt: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            launchedAt: string | null;
+                            /** Format: date-time */
+                            endedAt: string | null;
+                        };
+                    };
                 };
             };
         };
@@ -2278,7 +2850,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Campagne et statistiques (taux par service) */
+        /** Campaign and statistics (rates by department) */
         get: {
             parameters: {
                 query?: never;
@@ -2295,12 +2867,54 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "RUNNING" | "ENDED";
+                            subject: string;
+                            fromName: string;
+                            fromEmail: string;
+                            trainingUrl: string | null;
+                            anonymized: boolean;
+                            authorizedBy: string;
+                            /** Format: date-time */
+                            employeesInformedAt: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            launchedAt: string | null;
+                            /** Format: date-time */
+                            endedAt: string | null;
+                            stats: {
+                                targets: number;
+                                sent: number;
+                                opened: number;
+                                clicked: number;
+                                reported: number;
+                                byDepartment: {
+                                    targets: number;
+                                    sent: number;
+                                    opened: number;
+                                    clicked: number;
+                                    reported: number;
+                                    department: string | null;
+                                }[];
+                                rates: {
+                                    opened: number;
+                                    clicked: number;
+                                    reported: number;
+                                };
+                            };
+                        };
+                    };
                 };
             };
         };
         put?: never;
         post?: never;
+        /** Delete a campaign and its results */
         delete: {
             parameters: {
                 query?: never;
@@ -2333,7 +2947,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Résultats individuels (refusé si la campagne est anonymisée) */
+        /** Individual results (refused when the campaign is anonymized) */
         get: {
             parameters: {
                 query?: {
@@ -2353,12 +2967,35 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                campaignId: string;
+                                email: string;
+                                firstName: string | null;
+                                department: string | null;
+                                /** Format: date-time */
+                                sentAt: string | null;
+                                sendError: string | null;
+                                /** Format: date-time */
+                                openedAt: string | null;
+                                /** Format: date-time */
+                                clickedAt: string | null;
+                                clickCount: number;
+                                /** Format: date-time */
+                                reportedAt: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
                 };
             };
         };
         put?: never;
-        /** Ajouter des destinataires */
+        /** Add recipients */
         post: {
             parameters: {
                 query?: never;
@@ -2386,7 +3023,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            added: number;
+                        };
+                    };
                 };
             };
         };
@@ -2405,6 +3046,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Send the exercise e-mails */
         post: {
             parameters: {
                 query?: never;
@@ -2421,7 +3063,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            queued: number;
+                        };
+                    };
                 };
             };
         };
@@ -2440,6 +3086,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** End the campaign */
         post: {
             parameters: {
                 query?: never;
@@ -2456,7 +3103,28 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "RUNNING" | "ENDED";
+                            subject: string;
+                            fromName: string;
+                            fromEmail: string;
+                            trainingUrl: string | null;
+                            anonymized: boolean;
+                            authorizedBy: string;
+                            /** Format: date-time */
+                            employeesInformedAt: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            launchedAt: string | null;
+                            /** Format: date-time */
+                            endedAt: string | null;
+                        };
+                    };
                 };
             };
         };
@@ -2541,7 +3209,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Preuves Merkle de tous les clics ancrés d'un lien public */
+        /** Merkle proofs of all anchored clicks of a public link */
         get: {
             parameters: {
                 query?: {
@@ -2582,7 +3250,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Vérifier une preuve (localement et sur la chaîne) */
+        /** Verify a proof (locally and on-chain) */
         post: {
             parameters: {
                 query?: never;
@@ -2622,7 +3290,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** QR code du lien court */
+        /** QR code of the short link */
         get: {
             parameters: {
                 query?: {
@@ -2661,7 +3329,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lien protégé : vérification au clic puis redirection */
+        /** Protected link: click-time check, then redirect */
         get: {
             parameters: {
                 query?: never;
@@ -2699,7 +3367,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Signaler un e-mail d'exercice (bouton « signaler ») */
+        /** Report an exercise e-mail (report button) */
         post: {
             parameters: {
                 query?: never;
@@ -2735,7 +3403,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Signaler un lien court utilisé pour du phishing ou un logiciel malveillant */
+        /** Report a short link used for phishing or malware */
         post: {
             parameters: {
                 query?: never;
@@ -2778,7 +3446,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Redirection (point d'entrée public) */
+        /** Redirect (public entry point) */
         get: {
             parameters: {
                 query?: never;

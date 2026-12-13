@@ -7,7 +7,7 @@
 	{#if failed}
 		<span class="mark" style:width="{size}px" style:height="{size}px" aria-hidden="true">K</span>
 	{:else}
-		<!-- Logo du design : déposer le fichier dans static/logo.png -->
+		<!-- Logo du design Claude Design (static/logo.png, 128 px) ; « K » si absent -->
 		<img src="/logo.png" alt="" width={size} height={size} onerror={() => (failed = true)} />
 	{/if}
 	{#if wordmark}<span class="word">Klio</span>{/if}

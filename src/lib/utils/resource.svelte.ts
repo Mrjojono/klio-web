@@ -6,6 +6,7 @@ import { toApiError, type ApiError } from '#lib/api/errors.ts';
  *
  *   const links = resource(() => listLinks({ q: search }));
  *   {#if links.loading} … {:else if links.error} … {:else} {links.data} {/if}
+ *   link.set(await updateLink(…));   // après une modification
  */
 export function resource<T>(load: () => Promise<T>) {
 	let data = $state<T | undefined>();
@@ -41,6 +42,10 @@ export function resource<T>(load: () => Promise<T>) {
 		get loading() {
 			return loading;
 		},
-		reload: fetchData
+		reload: fetchData,
+		/** Remplace les données localement (réponse d'une modification) sans recharger. */
+		set(value: T) {
+			data = value;
+		}
 	};
 }

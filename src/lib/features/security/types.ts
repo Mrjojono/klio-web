@@ -8,3 +8,7 @@ export type SecurityEvent = SecurityEventPage['items'][number];
 export type SecurityAction = SecurityEvent['action'];
 export type SecurityEventQuery = ApiQuery<'/api/security/events', 'get'>;
 export type SecuritySummary = ApiResponse<'/api/security/summary', 'get'>;
+export type AbuseReportPage = ApiResponse<'/api/abuse-reports', 'get'>;
+export type AbuseReport = AbuseReportPage['items'][number];
+export type AbuseReportQuery = ApiQuery<'/api/abuse-reports', 'get'>;
+export type Feed = ApiResponse<'/api/security/feeds', 'get'>['feeds'][number];

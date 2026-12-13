@@ -1,5 +1,5 @@
 import { api, unwrap } from '#lib/api/client.ts';
-import type { SecurityEventQuery } from './types.ts';
+import type { AbuseReportQuery, SecurityEventQuery } from './types.ts';
 
 export const checkUrl = (url: string, screenshot = false) =>
 	unwrap(api.POST('/api/check', { body: { url, screenshot } }));
@@ -9,3 +9,12 @@ export const listSecurityEvents = (query: Partial<SecurityEventQuery> = {}) =>
 
 export const getSecuritySummary = (days = 7) =>
 	unwrap(api.GET('/api/security/summary', { params: { query: { days } as never } }));
+
+export const listAbuseReports = (query: Partial<AbuseReportQuery> = {}) =>
+	unwrap(api.GET('/api/abuse-reports', { params: { query: query as AbuseReportQuery } }));
+
+export const resolveAbuseReport = (id: string, action: 'dismiss' | 'block', note?: string) =>
+	unwrap(api.POST('/api/abuse-reports/{id}/resolve', { params: { path: { id } }, body: { action, note } }));
+
+export const getFeeds = () => unwrap(api.GET('/api/security/feeds'));
+export const syncFeeds = () => unwrap(api.POST('/api/security/feeds/sync'));

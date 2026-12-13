@@ -79,7 +79,7 @@ textarea {
 	border-bottom: 0;
 }
 .table tbody tr:hover td {
-	background: #f7f7f7;
+	background: var(--hover);
 }
 .table .num {
 	text-align: right;

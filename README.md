@@ -1,0 +1,71 @@
+# Klio Web
+
+Console d'administration de [Klio](../klio) : liens courts, traçage des clics, protection anti-phishing, journal d'audit ancré.
+SvelteKit 3 (Svelte 5, runes) + TypeScript, application monopage. Design : « Klio — Quiet Technology » (Claude Design).
+
+## Démarrer
+
+```bash
+bun install
+cp .env.example .env            # KLIO_API_URL = URL du backend Klio
+bun run dev                     # http://127.0.0.1:5173 (/api est relayé vers le backend)
+```
+
+Connexion avec l'`ADMIN_API_KEY` du backend. Elle est échangée contre un cookie de session `httpOnly`, et n'est jamais stockée dans le navigateur.
+
+| Commande | Rôle |
+|---|---|
+| `bun run api:types` | Régénère `src/lib/api/schema.d.ts` depuis l'OpenAPI du backend (`/docs/json`) |
+| `bun run check` | Vérification des types (TypeScript + Svelte) |
+| `bun run build` | Site statique dans `build/` (`200.html` sert toutes les routes) |
+
+## Structure
+
+```
+src/
+├─ hooks.client.ts             erreurs inattendues
+├─ lib/
+│  ├─ api/                     client HTTP (aucun appel réseau ailleurs)
+│  │  ├─ schema.d.ts           GÉNÉRÉ, ne jamais modifier
+│  │  ├─ client.ts             openapi-fetch + anti-CSRF + 401 → /login, unwrap()
+│  │  ├─ errors.ts             ApiError { status, code, message }
+│  │  └─ types.ts              ApiResponse / ApiBody / ApiQuery<chemin, méthode>
+│  ├─ features/<domaine>/      auth, links, security, audit, shell…
+│  │  ├─ api.ts                fonctions d'appel, une par endpoint
+│  │  ├─ types.ts              alias de types tirés du schéma
+│  │  ├─ *.ts                  libellés, correspondances (statut → teinte…)
+│  │  └─ components/           composants propres au domaine
+│  ├─ ui/                      design system : Button, TextField, Badge, Card… (sans métier, sans API)
+│  ├─ utils/                   hooks Svelte 5 (*.svelte.ts) et fonctions pures
+│  │  ├─ resource.svelte.ts    charger des données, rechargées quand leurs dépendances changent
+│  │  ├─ paged.svelte.ts       listes paginées par curseur (format de toutes les listes Klio)
+│  │  ├─ action.svelte.ts      soumissions : pending, erreur, anti double clic
+│  │  ├─ debounced.svelte.ts   recherche sans un appel par frappe
+│  │  ├─ clipboard.svelte.ts   copier + « Copied »
+│  │  └─ format.ts             nombres, dates, URL, empreintes
+│  └─ styles/                  tokens.css (seule source des couleurs) + base.css
+└─ routes/
+   ├─ login/
+   └─ (app)/                   garde de session + barre latérale ; une page = assemblage de composants
+```
+
+## Règles
+
+1. **Aucun type d'API écrit à la main.** Tout vient de `schema.d.ts` via `ApiResponse<'/api/…', 'get'>`. Si le backend change, `bun run api:types` puis `bun run check` montre ce qui casse.
+2. **Sens des dépendances** : `routes → features → ui / utils / api`. `ui/` n'importe jamais `features/`, et aucun composant n'appelle `fetch` : il passe par `features/*/api.ts`.
+3. **Pages fines** : une page assemble des composants et des hooks. La logique va dans `features/`.
+4. **Petits fichiers** : un composant fait une chose. Au-delà de ~150 lignes, on découpe.
+5. **Couleurs** : uniquement les variables de `tokens.css`. Les états utilisent les teintes `Tone` (`teal`, `linen`, `rose`, `red`, `stone`).
+6. **Imports** : alias `#lib/…` avec l'extension (`#lib/utils/format.ts`, `#lib/utils/paged.svelte.ts`). SvelteKit 3 utilise les « subpath imports » de Node.
+7. **Nouvelle page** : `routes/(app)/<page>/+page.svelte`, une entrée dans `features/shell/nav.ts`, et si besoin un dossier `features/<domaine>/`.
+
+## Production
+
+La console est un site statique. Recommandé : un sous-domaine dédié (`app.klio.example`) qui sert `build/` et relaie `/api` vers le backend. Ainsi, le cookie de session reste sur la même origine (`SameSite=Strict`, sans CORS), et les liens courts restent sur leur propre domaine.
+
+```nginx
+location /api/ { proxy_pass http://klio-backend:3000; }
+location /     { try_files $uri /200.html; }
+```
+
+Logo : déposer le fichier du design dans `static/logo.png`. Sinon, un « K » est affiché.

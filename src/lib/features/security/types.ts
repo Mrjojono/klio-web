@@ -1,0 +1,10 @@
+import type { ApiQuery, ApiResponse } from '#lib/api/types.ts';
+
+export type Scan = ApiResponse<'/api/check', 'post'>;
+export type Verdict = Scan['verdict'];
+export type Signal = Scan['signals'][number];
+export type SecurityEventPage = ApiResponse<'/api/security/events', 'get'>;
+export type SecurityEvent = SecurityEventPage['items'][number];
+export type SecurityAction = SecurityEvent['action'];
+export type SecurityEventQuery = ApiQuery<'/api/security/events', 'get'>;
+export type SecuritySummary = ApiResponse<'/api/security/summary', 'get'>;

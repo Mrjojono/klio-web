@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getRegistry, listAnchors, runAnchoring, watchRegistry } from '#lib/features/anchoring/api.ts';
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import AnchorsTable from '#lib/features/anchoring/components/AnchorsTable.svelte';
 	import RegistryCard from '#lib/features/anchoring/components/RegistryCard.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -32,7 +33,7 @@
 
 <PageHeader title="Anchoring" subtitle="Clicks and security decisions are hashed into Merkle trees. Only the root is published, never URLs or personal data.">
 	{#snippet actions()}
-		<Button loading={run.pending} onclick={() => run.run()}><Icon name="cube" size={15} /> Anchor now</Button>
+		{#if session.superAdmin}<Button loading={run.pending} onclick={() => run.run()}><Icon name="cube" size={15} /> Anchor now</Button>{/if}
 	{/snippet}
 </PageHeader>
 
@@ -52,7 +53,7 @@
 	</Card>
 	<Card title="On-chain registry">
 		{#snippet actions()}
-			{#if registry.data}<Button size="sm" variant="ghost" loading={watch.pending} onclick={() => watch.run()}>Check now</Button>{/if}
+			{#if registry.data && session.superAdmin}<Button size="sm" variant="ghost" loading={watch.pending} onclick={() => watch.run()}>Check now</Button>{/if}
 		{/snippet}
 		{#if registry.error}<Notice>{registry.error.message}</Notice>{:else if !registry.loading}<RegistryCard registry={registry.data ?? null} />{/if}
 	</Card>

@@ -1,3 +1,4 @@
+import { withWorkspace } from '#lib/api/workspace.ts';
 import type { Click } from '#lib/features/links/types.ts';
 
 /** Événement poussé par le backend sur /api/events à chaque clic traité. */
@@ -14,7 +15,7 @@ export function liveClicks(link?: () => string | undefined, max = 30) {
 	$effect(() => {
 		const ref = link?.();
 		items = [];
-		const source = new EventSource(`/api/events${ref ? `?link=${encodeURIComponent(ref)}` : ''}`);
+		const source = new EventSource(withWorkspace(`/api/events${ref ? `?link=${encodeURIComponent(ref)}` : ''}`));
 		source.onopen = () => (connected = true);
 		source.onerror = () => (connected = false);
 		source.addEventListener('click', (e) => {

@@ -4,6 +4,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import Logo from '#lib/ui/Logo.svelte';
+	import WorkspaceSwitcher from '#lib/features/workspace/components/WorkspaceSwitcher.svelte';
 	import { isActive, NAV } from './nav.ts';
 
 	// Mobile : la navigation est un menu déroulant, refermé à chaque changement de page.
@@ -21,7 +22,7 @@
 			<Icon name={open ? 'close' : 'menu'} size={20} /><span class="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
 		</button>
 	</div>
-	<div class="create"><Button href="/" class="w-full"><Icon name="plus" /> Create link</Button></div>
+	<div class="create"><WorkspaceSwitcher /><Button href="/" class="w-full"><Icon name="plus" /> Create link</Button></div>
 	<nav aria-label="Main" id="main-nav">
 		{#each NAV as group (group.label)}
 			<div class="group">
@@ -37,7 +38,10 @@
 		{/each}
 	</nav>
 	{#if session.required}
-		<button class="item logout" onclick={() => session.logout()}><Icon name="out" /> Sign out</button>
+		<div class="who">
+			{#if session.user}<span class="ellipsis">{session.user.name}</span>{:else}<span>Admin key</span>{/if}
+			<button class="item logout" onclick={() => session.logout()}><Icon name="out" /> Sign out</button>
+		</div>
 	{/if}
 </aside>
 {#if open}<button class="scrim" aria-label="Close menu" onclick={() => (open = false)}></button>{/if}
@@ -79,13 +83,15 @@
 	}
 	.item:hover { background: var(--hover); color: var(--ink); }
 	.item.on { background: var(--teal-nav); color: var(--teal-ink); }
+	.create { display: flex; flex-direction: column; gap: 10px; }
+	.who { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--border); padding-top: 10px; }
+	.who > span { padding: 0 10px; font-size: 13px; color: var(--muted); }
 	@media (max-width: 900px) {
 		aside { z-index: 20; height: auto; max-height: 100vh; flex-basis: 100%; gap: 0; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--border); }
 		.toggle { display: inline-flex; }
-		.create, nav, .logout { display: none; }
+		.create, nav, .who { display: none; }
 		aside.open { gap: 16px; padding-bottom: 16px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08); }
-		aside.open .create, aside.open .logout { display: block; }
-		aside.open .logout { display: flex; }
+		aside.open .create, aside.open .who { display: flex; }
 		aside.open nav { display: flex; overflow-y: auto; }
 		.scrim { display: block; position: fixed; inset: 0; z-index: 10; border: 0; background: rgba(23, 23, 23, 0.2); }
 	}

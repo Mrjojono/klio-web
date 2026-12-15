@@ -1,6 +1,8 @@
 # Klio Web
 
-Console d'administration de [Klio](../klio) : liens courts, traçage des clics, protection anti-phishing, journal d'audit ancré.
+**En ligne** : [klio-web.vercel.app](https://klio-web.vercel.app) · API : [klio-api.onrender.com/docs](https://klio-api.onrender.com/docs) · backend : [Mrjojono/klio](https://github.com/Mrjojono/klio)
+
+Console d'administration de [Klio](https://github.com/Mrjojono/klio) : liens courts, traçage des clics, protection anti-phishing, journal d'audit ancré.
 SvelteKit 3 (Svelte 5, runes) + TypeScript, application monopage. Design : « Klio — Quiet Technology » (Claude Design).
 
 ## Démarrer

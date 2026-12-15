@@ -4006,6 +4006,8 @@ export interface paths {
                             items: {
                                 id: string;
                                 linkId: string;
+                                /** @description Short code of the reported link (null if it was deleted) */
+                                linkCode: string | null;
                                 /** @enum {string} */
                                 reason: "phishing" | "malware" | "spam" | "scam" | "other";
                                 details: string | null;

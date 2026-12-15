@@ -7,6 +7,10 @@
 	import Notice from '#lib/ui/Notice.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
 	import { action } from '#lib/utils/action.svelte.ts';
+	import { resource } from '#lib/utils/resource.svelte.ts';
+
+	// Lit la configuration du serveur : l'inscription est-elle ouverte ?
+	resource(() => session.refresh());
 
 	let name = $state('');
 	let email = $state('');
@@ -21,6 +25,13 @@
 	}
 </script>
 
+{#if session.status !== 'unknown' && !session.signupEnabled}
+	<!-- Inscription fermée sur ce serveur : on le dit avant de faire remplir le formulaire. -->
+	<AuthLayout title="Sign-up is closed" intro="This Klio server only accepts invited members." onsubmit={(e) => { e.preventDefault(); goto('/login'); }}>
+		<Notice tone="stone">Ask an administrator of your organization for an invitation link. It lets you create your account and join their workspace.</Notice>
+		<Button type="submit" size="lg">Go to sign in</Button>
+	</AuthLayout>
+{:else}
 <AuthLayout title="Create your account" intro="You get your own workspace. Invite your team from its settings." onsubmit={submit}>
 	<TextField label="Your name" autocomplete="name" required bind:value={name} />
 	<TextField label="E-mail" type="email" autocomplete="email" required bind:value={email} />
@@ -32,3 +43,4 @@
 	<Button type="submit" size="lg" loading={create.pending}>Create account</Button>
 	{#snippet footer()}<span>Already have an account? <a href="/login">Sign in</a></span>{/snippet}
 </AuthLayout>
+{/if}

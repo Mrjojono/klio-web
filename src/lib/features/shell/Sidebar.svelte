@@ -63,14 +63,24 @@
 	.brand { padding: 4px 10px; color: var(--ink); text-decoration: none; }
 	.toggle { display: none; width: 40px; height: 40px; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); cursor: pointer; }
 	.scrim { display: none; }
-	nav { display: flex; flex-direction: column; gap: 16px; flex: 1; overflow-y: auto; }
+	nav { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow-y: auto; }
+	/* Indice de défilement : collé en bas tant qu'il reste des entrées, rangé après la dernière ensuite. */
+	nav::after {
+		content: '';
+		position: sticky;
+		bottom: 0;
+		flex: 0 0 28px;
+		margin-top: -12px;
+		background: linear-gradient(to bottom, transparent, var(--surface));
+		pointer-events: none;
+	}
 	.group { display: flex; flex-direction: column; gap: 2px; }
 	p { margin: 0; padding: 0 10px 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
 	.item {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		height: 36px;
+		height: 34px;
 		padding: 0 10px;
 		border: 0;
 		border-radius: var(--radius-sm);

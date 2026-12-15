@@ -15,3 +15,8 @@ export type Feed = ApiResponse<'/api/security/feeds', 'get'>['feeds'][number];
 export type SecurityPolicy = ApiResponse<'/api/workspace/security-policy', 'get'>;
 export type SecurityMode = SecurityPolicy['mode'];
 export type SecurityPolicyInput = ApiBody<'/api/workspace/security-policy', 'put'>;
+
+/** Règles de détection (ADR-010) : communes à la plateforme, plus les ajouts du workspace. */
+export type DetectionRules = ApiResponse<'/api/workspace/detection-rules', 'get'>;
+export type WorkspaceDetectionInput = ApiBody<'/api/workspace/detection-rules', 'put'>;
+export type PlatformDetectionInput = ApiBody<'/api/platform/detection-rules', 'put'>;

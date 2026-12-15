@@ -680,6 +680,299 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspace/detection-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detection rules in force: common rules, plus this workspace's own brands, words and weights */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            platform: {
+                                brands: {
+                                    [key: string]: string[];
+                                };
+                                phishingWords: string[];
+                                riskySuffixes: string[];
+                                confusables: {
+                                    [key: string]: string;
+                                };
+                                shorteners: string[];
+                                networks: {
+                                    hosting: string[];
+                                    mobile: string[];
+                                };
+                                scores: {
+                                    [key: string]: number;
+                                };
+                                limits: {
+                                    [key: string]: number;
+                                };
+                                /** Format: date-time */
+                                updatedAt: string | null;
+                            };
+                            workspace: {
+                                brands: {
+                                    [key: string]: string[];
+                                };
+                                phishingWords: string[];
+                                riskySuffixes: string[];
+                                scores: {
+                                    [key: string]: number;
+                                };
+                                /** Format: date-time */
+                                updatedAt: string | null;
+                            };
+                            canEditPlatform: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        /** Set this workspace's own brands, phishing words, risky extensions and weights (added to the common rules) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @default {} */
+                        brands?: {
+                            [key: string]: string[];
+                        };
+                        /** @default [] */
+                        phishingWords?: string[];
+                        /** @default [] */
+                        riskySuffixes?: string[];
+                        /** @default {} */
+                        scores?: {
+                            tld_swap?: number;
+                            homograph?: number;
+                            typosquat?: number;
+                            brand_in_subdomain?: number;
+                            brand_in_domain?: number;
+                            brand_impersonation?: number;
+                            phishing_words?: number;
+                            risky_tld?: number;
+                            mixed_script?: number;
+                            idn?: number;
+                            many_subdomains?: number;
+                            ip_host?: number;
+                            invalid_url?: number;
+                            credentials_in_url?: number;
+                            no_tls?: number;
+                            unusual_port?: number;
+                            long_redirect_chain?: number;
+                            nested_shortener?: number;
+                            redirect_to_internal?: number;
+                            very_new_domain?: number;
+                            new_domain?: number;
+                            urlhaus_known?: number;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            platform: {
+                                brands: {
+                                    [key: string]: string[];
+                                };
+                                phishingWords: string[];
+                                riskySuffixes: string[];
+                                confusables: {
+                                    [key: string]: string;
+                                };
+                                shorteners: string[];
+                                networks: {
+                                    hosting: string[];
+                                    mobile: string[];
+                                };
+                                scores: {
+                                    [key: string]: number;
+                                };
+                                limits: {
+                                    [key: string]: number;
+                                };
+                                /** Format: date-time */
+                                updatedAt: string | null;
+                            };
+                            workspace: {
+                                brands: {
+                                    [key: string]: string[];
+                                };
+                                phishingWords: string[];
+                                riskySuffixes: string[];
+                                scores: {
+                                    [key: string]: number;
+                                };
+                                /** Format: date-time */
+                                updatedAt: string | null;
+                            };
+                            canEditPlatform: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform/detection-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the common detection rules (platform administrators) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        brands: {
+                            [key: string]: string[];
+                        };
+                        phishingWords: string[];
+                        riskySuffixes: string[];
+                        confusables: {
+                            [key: string]: string;
+                        };
+                        shorteners: string[];
+                        networks: {
+                            hosting: string[];
+                            mobile: string[];
+                        };
+                        scores: {
+                            tld_swap: number;
+                            homograph: number;
+                            typosquat: number;
+                            brand_in_subdomain: number;
+                            brand_in_domain: number;
+                            brand_impersonation: number;
+                            phishing_words: number;
+                            risky_tld: number;
+                            mixed_script: number;
+                            idn: number;
+                            many_subdomains: number;
+                            ip_host: number;
+                            invalid_url: number;
+                            credentials_in_url: number;
+                            no_tls: number;
+                            unusual_port: number;
+                            long_redirect_chain: number;
+                            nested_shortener: number;
+                            redirect_to_internal: number;
+                            very_new_domain: number;
+                            new_domain: number;
+                            urlhaus_known: number;
+                        };
+                        limits: {
+                            typosquatMinLength: number;
+                            typosquatTwoEditsLength: number;
+                            brandInDomainMinLength: number;
+                            manySubdomains: number;
+                            phishingWordsMin: number;
+                            longRedirectChainHops: number;
+                            veryNewDomainDays: number;
+                            newDomainDays: number;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            platform: {
+                                brands: {
+                                    [key: string]: string[];
+                                };
+                                phishingWords: string[];
+                                riskySuffixes: string[];
+                                confusables: {
+                                    [key: string]: string;
+                                };
+                                shorteners: string[];
+                                networks: {
+                                    hosting: string[];
+                                    mobile: string[];
+                                };
+                                scores: {
+                                    [key: string]: number;
+                                };
+                                limits: {
+                                    [key: string]: number;
+                                };
+                                /** Format: date-time */
+                                updatedAt: string | null;
+                            };
+                            workspace: {
+                                brands: {
+                                    [key: string]: string[];
+                                };
+                                phishingWords: string[];
+                                riskySuffixes: string[];
+                                scores: {
+                                    [key: string]: number;
+                                };
+                                /** Format: date-time */
+                                updatedAt: string | null;
+                            };
+                            canEditPlatform: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspace/members": {
         parameters: {
             query?: never;
@@ -3055,7 +3348,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed";
+                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed";
                     /** @description id of the link, scan, report… */
                     subjectId?: string;
                 };

@@ -1,6 +1,7 @@
 import createClient, { type Middleware } from 'openapi-fetch';
 import { ApiError } from './errors.ts';
 import type { paths } from './schema.ts';
+import { currentWorkspace } from './workspace.ts';
 
 type Unauthorized = () => void;
 let onUnauthorized: Unauthorized = () => {};
@@ -14,6 +15,9 @@ const csrf: Middleware = {
 	onRequest({ request }) {
 		// Exigé par le backend pour toute écriture authentifiée par cookie (anti-CSRF).
 		request.headers.set('X-Requested-With', 'klio-web');
+		// Workspace visé ; le backend vérifie l'appartenance (404 sinon).
+		const workspace = currentWorkspace();
+		if (workspace) request.headers.set('X-Klio-Workspace', workspace);
 		return request;
 	},
 	onResponse({ response, request }) {

@@ -1,5 +1,5 @@
 import { api, unwrap } from '#lib/api/client.ts';
-import type { AbuseReportQuery, SecurityEventQuery } from './types.ts';
+import type { AbuseReportQuery, SecurityEventQuery, SecurityPolicyInput } from './types.ts';
 
 export const checkUrl = (url: string, screenshot = false) =>
 	unwrap(api.POST('/api/check', { body: { url, screenshot } }));
@@ -18,3 +18,7 @@ export const resolveAbuseReport = (id: string, action: 'dismiss' | 'block', note
 
 export const getFeeds = () => unwrap(api.GET('/api/security/feeds'));
 export const syncFeeds = () => unwrap(api.POST('/api/security/feeds/sync'));
+
+export const getSecurityPolicy = () => unwrap(api.GET('/api/workspace/security-policy'));
+export const saveSecurityPolicy = (body: SecurityPolicyInput) =>
+	unwrap(api.PUT('/api/workspace/security-policy', { body }));

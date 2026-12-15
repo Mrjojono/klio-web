@@ -25,7 +25,10 @@ export const ICONS = {
 	download: 'M12 4v12M7 11l5 5 5-5M5 20h14',
 	external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 	pause: 'M8 5v14M16 5v14',
-	cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5'
+	cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',
+	users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6v1',
+	key: 'M15 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM10.5 13.5L3 21M6 18l3 3M4.5 19.5l2 2M15 7v.01',
+	user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a8 8 0 0 1 16 0v1'
 } as const;
 
 export type IconName = keyof typeof ICONS;

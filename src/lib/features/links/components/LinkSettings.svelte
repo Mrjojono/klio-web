@@ -1,5 +1,9 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
+	import { MODE, MODES } from '#lib/features/security/verdict.ts';
+	import { atLeast } from '#lib/features/workspace/roles.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Select from '#lib/ui/Select.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
@@ -11,6 +15,13 @@
 	let { link, onsaved }: { link: Link; onsaved: (link: Link) => void } = $props();
 
 	// Copie locale du formulaire, réinitialisée quand le lien change.
+	const canProtect = $derived(atLeast(session.role, 'ADMIN'));
+	const INHERIT = 'inherit';
+	const modeOptions = [
+		{ value: INHERIT, label: 'Workspace policy' },
+		...MODES.map((m) => ({ value: m, label: MODE[m].label }))
+	];
+
 	let form = $state(initial());
 	let saved = $state(false);
 	$effect(() => {
@@ -26,7 +37,8 @@
 			password: '',
 			removePassword: false,
 			publicStats: link.publicStats,
-			trackConversions: link.trackConversions
+			trackConversions: link.trackConversions,
+			securityMode: (link.securityMode ?? INHERIT) as string
 		};
 	}
 
@@ -38,6 +50,9 @@
 			maxClicks: form.maxClicks ? Number(form.maxClicks) : null,
 			publicStats: form.publicStats,
 			trackConversions: form.trackConversions,
+			...(canProtect && form.securityMode !== (link.securityMode ?? INHERIT)
+				? { securityMode: form.securityMode === INHERIT ? null : (form.securityMode as NonNullable<Link['securityMode']>) }
+				: {}),
 			...(form.removePassword ? { password: null } : form.password ? { password: form.password } : {})
 		};
 		onsaved(await updateLink(link.code, body));
@@ -69,6 +84,16 @@
 		{/if}
 		<TextField label="Expires" type="datetime-local" hint="Empty: never expires." bind:value={form.expiresAt} />
 		<TextField label="Max clicks" type="number" min="1" hint="Human clicks only. Empty: no limit." bind:value={form.maxClicks} />
+		{#if canProtect}
+			<div>
+				<Select label="Click protection" full options={modeOptions} bind:value={form.securityMode} />
+				<p class="hint">
+					{form.securityMode === INHERIT
+						? 'Follows the protection policy of the workspace.'
+						: MODE[form.securityMode as keyof typeof MODE].help}
+				</p>
+			</div>
+		{/if}
 	</div>
 	<div class="checks">
 		{#if link.hasPassword}
@@ -85,6 +110,7 @@
 	form { display: flex; flex-direction: column; gap: 20px; }
 	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; align-items: start; }
 	.wide { grid-column: 1 / -1; }
+	.hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 	.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 20px; }
 	@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
 </style>

@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Session status */
+        /** Who am I, and which workspaces can I open */
         get: {
             parameters: {
                 query?: never;
@@ -30,6 +30,27 @@ export interface paths {
                         "application/json": {
                             required: boolean;
                             authenticated: boolean;
+                            setupRequired: boolean;
+                            setupNeedsAdminKey: boolean;
+                            signupEnabled: boolean;
+                            /** @enum {string|null} */
+                            method: "user" | "admin" | "apiKey" | "open" | null;
+                            user: {
+                                id: string;
+                                email: string;
+                                name: string;
+                                superAdmin: boolean;
+                            } | null;
+                            superAdmin: boolean;
+                            workspaces: {
+                                id: string;
+                                name: string;
+                                slug: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** @enum {string} */
+                                role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                            }[];
                         };
                     };
                 };
@@ -52,7 +73,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Open a session (web console) */
+        /** Open a console session (e-mail and password, or an API key) */
         post: {
             parameters: {
                 query?: never;
@@ -63,6 +84,10 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** Format: email */
+                        email: string;
+                        password: string;
+                    } | {
                         apiKey: string;
                     };
                 };
@@ -79,6 +104,13 @@ export interface paths {
                             authenticated: true;
                             /** Format: date-time */
                             expiresAt: string | null;
+                            user: {
+                                id: string;
+                                email: string;
+                                name: string;
+                                superAdmin: boolean;
+                            } | null;
+                            workspaceId: string | null;
                         };
                     };
                 };
@@ -95,6 +127,233 @@ export interface paths {
                             } & {
                                 [key: string]: unknown;
                             };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create the first account (super-admin, owner of the default workspace) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        name: string;
+                        password: string;
+                        adminKey?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            authenticated: true;
+                            /** Format: date-time */
+                            expiresAt: string | null;
+                            user: {
+                                id: string;
+                                email: string;
+                                name: string;
+                                superAdmin: boolean;
+                            } | null;
+                            workspaceId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create an account and its workspace (when ALLOW_SIGNUP=true) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        name: string;
+                        password: string;
+                        workspaceName: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            authenticated: true;
+                            /** Format: date-time */
+                            expiresAt: string | null;
+                            user: {
+                                id: string;
+                                email: string;
+                                name: string;
+                                superAdmin: boolean;
+                            } | null;
+                            workspaceId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join a workspace with an invitation token */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        name?: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            authenticated: true;
+                            /** Format: date-time */
+                            expiresAt: string | null;
+                            user: {
+                                id: string;
+                                email: string;
+                                name: string;
+                                superAdmin: boolean;
+                            } | null;
+                            workspaceId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change your password (closes your other sessions) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        currentPassword: string;
+                        newPassword: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            authenticated: true;
+                            /** Format: date-time */
+                            expiresAt: string | null;
+                            user: {
+                                id: string;
+                                email: string;
+                                name: string;
+                                superAdmin: boolean;
+                            } | null;
+                            workspaceId: string | null;
                         };
                     };
                 };
@@ -139,6 +398,652 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workspaces you can open (all of them for a platform admin) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                slug: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** @enum {string} */
+                                role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a workspace (you become its owner) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            slug: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @enum {string} */
+                            role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current workspace (header x-klio-workspace) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            slug: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @enum {string} */
+                            role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete the workspace and all its data */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        confirmSlug: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename the workspace */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            slug: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @enum {string} */
+                            role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/workspace/security-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Destination protection of this workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            mode: "OFF" | "MONITOR" | "PROTECT" | "STRICT";
+                            protectedDomains: string[];
+                            allowlist: string[];
+                            blocklist: string[];
+                            inherited: boolean;
+                            /** @enum {string} */
+                            serverDefault: "OFF" | "MONITOR" | "PROTECT" | "STRICT";
+                            /** Format: date-time */
+                            updatedAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        /** Set the destination protection: OFF, MONITOR, PROTECT or STRICT, with domain lists */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        mode: "OFF" | "MONITOR" | "PROTECT" | "STRICT";
+                        /** @default [] */
+                        protectedDomains?: string[];
+                        /** @default [] */
+                        allowlist?: string[];
+                        /** @default [] */
+                        blocklist?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            mode: "OFF" | "MONITOR" | "PROTECT" | "STRICT";
+                            protectedDomains: string[];
+                            allowlist: string[];
+                            blocklist: string[];
+                            inherited: boolean;
+                            /** @enum {string} */
+                            serverDefault: "OFF" | "MONITOR" | "PROTECT" | "STRICT";
+                            /** Format: date-time */
+                            updatedAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                userId: string;
+                                email: string;
+                                name: string;
+                                /** @enum {string} */
+                                role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a member, or leave the workspace */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change a member's role */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/workspace/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending invitations */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                email: string;
+                                /** @enum {string} */
+                                role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                expiresAt: string;
+                                token?: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Invite someone (the token is returned once, valid 7 days) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        /**
+                         * @default MEMBER
+                         * @enum {string}
+                         */
+                        role?: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            token?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/invitations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                prefix: string;
+                                /** @enum {string} */
+                                role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                lastUsedAt: string | null;
+                                /** Format: date-time */
+                                expiresAt: string | null;
+                                /** Format: date-time */
+                                revokedAt: string | null;
+                                key?: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create an API key (shown once; use it as a Bearer token) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /**
+                         * @default MEMBER
+                         * @enum {string}
+                         */
+                        role?: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                        /** Format: date-time */
+                        expiresAt?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            prefix: string;
+                            /** @enum {string} */
+                            role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            lastUsedAt: string | null;
+                            /** Format: date-time */
+                            expiresAt: string | null;
+                            /** Format: date-time */
+                            revokedAt: string | null;
+                            key?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/api-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an API key */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -198,6 +1103,8 @@ export interface paths {
                                 } | null;
                                 trackConversions: boolean;
                                 publicStats: boolean;
+                                /** @enum {string|null} */
+                                securityMode: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                                 /** Format: date-time */
                                 expiresAt: string | null;
                                 maxClicks: number | null;
@@ -274,6 +1181,11 @@ export interface paths {
                         };
                         trackConversions?: boolean;
                         publicStats?: boolean;
+                        /**
+                         * @description Overrides the workspace security mode (ADMIN role); null: inherit
+                         * @enum {string|null}
+                         */
+                        securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                         /** Format: date-time */
                         expiresAt?: string;
                         maxClicks?: number;
@@ -315,6 +1227,8 @@ export interface paths {
                             } | null;
                             trackConversions: boolean;
                             publicStats: boolean;
+                            /** @enum {string|null} */
+                            securityMode: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                             /** Format: date-time */
                             expiresAt: string | null;
                             maxClicks: number | null;
@@ -404,6 +1318,11 @@ export interface paths {
                             };
                             trackConversions?: boolean;
                             publicStats?: boolean;
+                            /**
+                             * @description Overrides the workspace security mode (ADMIN role); null: inherit
+                             * @enum {string|null}
+                             */
+                            securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                             /** Format: date-time */
                             expiresAt?: string;
                             maxClicks?: number;
@@ -450,6 +1369,8 @@ export interface paths {
                                     } | null;
                                     trackConversions: boolean;
                                     publicStats: boolean;
+                                    /** @enum {string|null} */
+                                    securityMode: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                                     /** Format: date-time */
                                     expiresAt: string | null;
                                     maxClicks: number | null;
@@ -538,6 +1459,8 @@ export interface paths {
                             } | null;
                             trackConversions: boolean;
                             publicStats: boolean;
+                            /** @enum {string|null} */
+                            securityMode: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                             /** Format: date-time */
                             expiresAt: string | null;
                             maxClicks: number | null;
@@ -630,6 +1553,11 @@ export interface paths {
                         } | null;
                         trackConversions?: boolean;
                         publicStats?: boolean;
+                        /**
+                         * @description ADMIN role; null: inherit the workspace mode
+                         * @enum {string|null}
+                         */
+                        securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                         /** Format: date-time */
                         expiresAt?: string | null;
                         maxClicks?: number | null;
@@ -669,6 +1597,8 @@ export interface paths {
                             } | null;
                             trackConversions: boolean;
                             publicStats: boolean;
+                            /** @enum {string|null} */
+                            securityMode: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                             /** Format: date-time */
                             expiresAt: string | null;
                             maxClicks: number | null;
@@ -1305,6 +2235,8 @@ export interface paths {
                             } | null;
                             trackConversions: boolean;
                             publicStats: boolean;
+                            /** @enum {string|null} */
+                            securityMode: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                             /** Format: date-time */
                             expiresAt: string | null;
                             maxClicks: number | null;
@@ -1519,6 +2451,164 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/webhooks/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Webhook deliveries of every link in the workspace (status=FAILED: dead-letter queue) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                    status?: "PENDING" | "DELIVERED" | "FAILED";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                event: string;
+                                clickId: string | null;
+                                /** @enum {string} */
+                                status: "PENDING" | "DELIVERED" | "FAILED";
+                                attempts: number;
+                                lastStatusCode: number | null;
+                                lastError: string | null;
+                                /** Format: date-time */
+                                deliveredAt: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                                linkCode: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/webhooks/reliability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Delivery success rate, attempts and failing links */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            since: string;
+                            total: number;
+                            delivered: number;
+                            failed: number;
+                            pending: number;
+                            successRate: number | null;
+                            avgAttempts: number | null;
+                            /** Format: date-time */
+                            lastFailureAt: string | null;
+                            failingLinks: {
+                                linkId: string;
+                                code: string;
+                                failed: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/webhooks/deliveries/retry-failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send failed deliveries again (all, or the given ids; 100 at most) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            queued: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/anchors": {
         parameters: {
             query?: never;
@@ -1690,7 +2780,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert";
+                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed";
                     /** @description id of the link, scan, report… */
                     subjectId?: string;
                 };
@@ -2214,7 +3304,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    action?: "ALLOWED" | "WARNED" | "BYPASSED" | "BLOCKED";
+                    action?: "ALLOWED" | "WARNED" | "BYPASSED" | "BLOCKED" | "MONITORED";
                     linkId?: string;
                 };
                 header?: never;
@@ -2238,7 +3328,7 @@ export interface paths {
                                 url: string;
                                 host: string;
                                 /** @enum {string} */
-                                action: "ALLOWED" | "WARNED" | "BYPASSED" | "BLOCKED";
+                                action: "ALLOWED" | "WARNED" | "BYPASSED" | "BLOCKED" | "MONITORED";
                                 score: number;
                                 scanId: string | null;
                                 /** Format: date-time */
@@ -2544,6 +3634,8 @@ export interface paths {
                                 } | null;
                                 trackConversions: boolean;
                                 publicStats: boolean;
+                                /** @enum {string|null} */
+                                securityMode: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                                 /** Format: date-time */
                                 expiresAt: string | null;
                                 maxClicks: number | null;

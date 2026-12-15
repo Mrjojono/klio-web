@@ -1,4 +1,4 @@
-import type { ApiQuery, ApiResponse } from '#lib/api/types.ts';
+import type { ApiBody, ApiQuery, ApiResponse } from '#lib/api/types.ts';
 
 export type Scan = ApiResponse<'/api/check', 'post'>;
 export type Verdict = Scan['verdict'];
@@ -12,3 +12,6 @@ export type AbuseReportPage = ApiResponse<'/api/abuse-reports', 'get'>;
 export type AbuseReport = AbuseReportPage['items'][number];
 export type AbuseReportQuery = ApiQuery<'/api/abuse-reports', 'get'>;
 export type Feed = ApiResponse<'/api/security/feeds', 'get'>['feeds'][number];
+export type SecurityPolicy = ApiResponse<'/api/workspace/security-policy', 'get'>;
+export type SecurityMode = SecurityPolicy['mode'];
+export type SecurityPolicyInput = ApiBody<'/api/workspace/security-policy', 'put'>;

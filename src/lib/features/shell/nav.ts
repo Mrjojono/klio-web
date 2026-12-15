@@ -16,13 +16,15 @@ export const NAV: NavGroup[] = [
 		label: 'Manage',
 		items: [
 			{ href: '/links', label: 'Links', icon: 'link' },
-			{ href: '/campaigns', label: 'Awareness campaigns', icon: 'mail' }
+			{ href: '/campaigns', label: 'Awareness campaigns', icon: 'mail' },
+			{ href: '/webhooks', label: 'Webhooks', icon: 'webhook' }
 		]
 	},
 	{
 		label: 'Protection',
 		items: [
-			{ href: '/security/check', label: 'Link checker', icon: 'shield' },
+			{ href: '/security/policy', label: 'Protection policy', icon: 'shield' },
+			{ href: '/security/check', label: 'Link checker', icon: 'search' },
 			{ href: '/security/events', label: 'Click decisions', icon: 'log' },
 			{ href: '/security/reports', label: 'Abuse reports', icon: 'flag' },
 			{ href: '/security/feeds', label: 'Threat feeds', icon: 'feed' }
@@ -33,6 +35,14 @@ export const NAV: NavGroup[] = [
 		items: [
 			{ href: '/anchoring', label: 'Anchoring', icon: 'cube' },
 			{ href: '/audit', label: 'Audit log', icon: 'anchor' }
+		]
+	},
+	{
+		label: 'Workspace',
+		items: [
+			{ href: '/settings/members', label: 'Members', icon: 'users' },
+			{ href: '/settings/api-keys', label: 'API keys', icon: 'key' },
+			{ href: '/settings/account', label: 'Settings', icon: 'user' }
 		]
 	}
 ];

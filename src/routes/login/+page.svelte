@@ -1,42 +1,59 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import AuthLayout from '#lib/features/auth/components/AuthLayout.svelte';
+	import SetupForm from '#lib/features/auth/components/SetupForm.svelte';
+	import { nextPath } from '#lib/features/auth/next.ts';
 	import { session } from '#lib/features/auth/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Logo from '#lib/ui/Logo.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
 	import { action } from '#lib/utils/action.svelte.ts';
+	import { resource } from '#lib/utils/resource.svelte.ts';
 
+	// Statut du serveur : premier compte à créer ? inscription ouverte ?
+	const status = resource(() => session.refresh());
+	let useKey = $state(false);
+	let email = $state('');
+	let password = $state('');
 	let apiKey = $state('');
-	const login = action((key: string) => session.login(key));
+	const login = action(() => (useKey ? session.loginWithKey(apiKey) : session.loginWithPassword(email, password)));
+
+	const done = () => goto(nextPath(page.url));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
-		await login.run(apiKey);
-		if (session.status === 'authenticated') {
-			const next = page.url.searchParams.get('next');
-			await goto(next?.startsWith('/') && !next.startsWith('//') ? next : '/');
-		}
+		await login.run();
+		if (session.status === 'authenticated') await done();
 	}
+
+	$effect(() => {
+		// Mode ouvert ou session déjà valide : rien à demander.
+		if (status.data === 'authenticated') done();
+	});
 </script>
 
-<div class="page">
-	<form onsubmit={submit}>
-		<Logo size={40} />
-		<h1>Sign in to Klio</h1>
-		<p class="muted">Use the admin API key of this Klio server. It is exchanged for a session cookie and never stored in the browser.</p>
-		<TextField label="Admin API key" type="password" autocomplete="current-password" required bind:value={apiKey} />
+{#if session.setupRequired}
+	<SetupForm ondone={done} />
+{:else}
+	<AuthLayout title="Sign in to Klio" intro={useKey ? 'Use the admin API key of this server. It is exchanged for a session cookie and never stored in the browser.' : undefined} onsubmit={submit}>
+		{#if useKey}
+			<TextField label="Admin API key" type="password" autocomplete="off" required bind:value={apiKey} />
+		{:else}
+			<TextField label="E-mail" type="email" autocomplete="email" required bind:value={email} />
+			<TextField label="Password" type="password" autocomplete="current-password" required bind:value={password} />
+		{/if}
 		{#if login.error}
-			<Notice>{login.error.status === 401 ? 'This key is not valid.' : login.error.message}</Notice>
+			<Notice>{login.error.status === 401 ? (useKey ? 'This key is not valid.' : 'Wrong e-mail or password.') : login.error.message}</Notice>
 		{/if}
 		<Button type="submit" size="lg" loading={login.pending}>Sign in</Button>
-	</form>
-</div>
+		{#snippet footer()}
+			{#if session.signupEnabled}<span>New here? <a href="/signup">Create an account</a></span>{/if}
+			<span><button type="button" class="link" onclick={() => (useKey = !useKey)}>{useKey ? 'Sign in with e-mail' : 'Use the admin API key'}</button></span>
+		{/snippet}
+	</AuthLayout>
+{/if}
 
 <style>
-	.page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-	form { width: min(400px, 100%); display: flex; flex-direction: column; gap: 16px; }
-	h1 { margin: 8px 0 0; font-family: var(--font-serif); font-weight: 400; font-size: 32px; }
-	p { margin: 0; }
+	.link { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
 </style>

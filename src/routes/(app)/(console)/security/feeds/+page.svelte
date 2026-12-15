@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getFeeds, syncFeeds } from '#lib/features/security/api.ts';
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import FeedsTable from '#lib/features/security/components/FeedsTable.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -20,7 +21,8 @@
 
 <PageHeader title="Threat feeds" subtitle="Lists of known phishing and malware URLs, checked on every click and every new link.">
 	{#snippet actions()}
-		<Button variant="secondary" loading={sync.pending} onclick={() => sync.run()}><Icon name="refresh" size={15} /> Sync now</Button>
+		<!-- Action de plateforme : réservée au super-admin (ADR-005). -->
+		{#if session.superAdmin}<Button variant="secondary" loading={sync.pending} onclick={() => sync.run()}><Icon name="refresh" size={15} /> Sync now</Button>{/if}
 	{/snippet}
 </PageHeader>
 

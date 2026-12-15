@@ -11,7 +11,16 @@ cp .env.example .env            # KLIO_API_URL = URL du backend Klio
 bun run dev                     # http://127.0.0.1:5173 (/api est relayé vers le backend)
 ```
 
-Connexion avec l'`ADMIN_API_KEY` du backend. Lancer aussi les workers du backend (`bun run dev:all` dans `klio`) : sans eux, pas d'ancrage, de webhooks ni de synchronisation des flux. Elle est échangée contre un cookie de session `httpOnly`, et n'est jamais stockée dans le navigateur.
+Lancer aussi les workers du backend (`bun run dev:all` dans `klio`) : sans eux, pas d'ancrage, de webhooks ni de synchronisation des flux.
+
+**Connexion** (comptes et workspaces, voir le README du backend) :
+
+- Au premier lancement, `/login` propose de créer le premier compte. Il demande l'`ADMIN_API_KEY` du backend quand elle est définie.
+- Ensuite, on se connecte par e-mail et mot de passe. Les comptes suivants arrivent par invitation (`/invite?token=…`) ou par `/signup` si le backend a `ALLOW_SIGNUP=true`.
+- La clé admin reste acceptée (« Use the admin API key »), pour le secours.
+- La session est un cookie `httpOnly` : aucun secret n'est stocké dans le navigateur.
+- Le workspace courant est choisi dans la barre latérale. Il est envoyé dans l'en-tête `X-Klio-Workspace` et gardé dans `localStorage` (`klio.workspace`).
+- Pages de gestion : membres et invitations (`/settings/members`), clés d'API (`/settings/api-keys`), compte et workspaces (`/settings/account`), politique de protection (`/security/policy`), file des échecs de webhooks (`/webhooks`).
 
 | Commande | Rôle |
 |---|---|

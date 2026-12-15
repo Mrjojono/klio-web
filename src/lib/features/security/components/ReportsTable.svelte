@@ -20,7 +20,7 @@
 		{#each reports as r (r.id)}
 			<tr>
 				<td><span class="reason">{r.reason}</span></td>
-				<td><a href="/links/{r.linkId}">Open link</a></td>
+				<td>{#if r.linkCode}<a class="mono" href="/links/{r.linkCode}">/{r.linkCode}</a>{:else}<span class="muted">Deleted link</span>{/if}</td>
 				<td class="muted ellipsis">{r.details ?? '—'}</td>
 				<td class="muted">{formatRelative(r.createdAt)}</td>
 				<td><Badge tone={STATUS[r.status]}>{LABEL[r.status]}</Badge></td>

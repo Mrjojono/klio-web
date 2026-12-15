@@ -1049,6 +1049,263 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Custom domains of this workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                hostname: string;
+                                verified: boolean;
+                                /** Format: date-time */
+                                verifiedAt: string | null;
+                                /** Format: date-time */
+                                lastCheckedAt: string | null;
+                                lastError: string | null;
+                                rootRedirectUrl: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                dns: {
+                                    txt: {
+                                        name: string;
+                                        value: string;
+                                    };
+                                    cname: {
+                                        name: string;
+                                        target: string;
+                                    };
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a custom domain; then create the TXT record and verify */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        hostname: string;
+                        /** Format: uri */
+                        rootRedirectUrl?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            hostname: string;
+                            verified: boolean;
+                            /** Format: date-time */
+                            verifiedAt: string | null;
+                            /** Format: date-time */
+                            lastCheckedAt: string | null;
+                            lastError: string | null;
+                            rootRedirectUrl: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            dns: {
+                                txt: {
+                                    name: string;
+                                    value: string;
+                                };
+                                cname: {
+                                    name: string;
+                                    target: string;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/domains/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the TXT record now */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            hostname: string;
+                            verified: boolean;
+                            /** Format: date-time */
+                            verifiedAt: string | null;
+                            /** Format: date-time */
+                            lastCheckedAt: string | null;
+                            lastError: string | null;
+                            rootRedirectUrl: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            dns: {
+                                txt: {
+                                    name: string;
+                                    value: string;
+                                };
+                                cname: {
+                                    name: string;
+                                    target: string;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/domains/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a domain no link uses any more */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Where the domain root (/) redirects; null: 404 */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        rootRedirectUrl: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            hostname: string;
+                            verified: boolean;
+                            /** Format: date-time */
+                            verifiedAt: string | null;
+                            /** Format: date-time */
+                            lastCheckedAt: string | null;
+                            lastError: string | null;
+                            rootRedirectUrl: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            dns: {
+                                txt: {
+                                    name: string;
+                                    value: string;
+                                };
+                                cname: {
+                                    name: string;
+                                    target: string;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/links": {
         parameters: {
             query?: never;
@@ -1083,6 +1340,8 @@ export interface paths {
                                 id: string;
                                 code: string;
                                 shortUrl: string;
+                                domain: string | null;
+                                qrUrl: string;
                                 targetUrl: string;
                                 title: string | null;
                                 description: string | null;
@@ -1186,6 +1445,8 @@ export interface paths {
                          * @enum {string|null}
                          */
                         securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
+                        /** @description Verified custom domain of the workspace, e.g. go.example.com */
+                        domain?: string | null;
                         /** Format: date-time */
                         expiresAt?: string;
                         maxClicks?: number;
@@ -1207,6 +1468,8 @@ export interface paths {
                             id: string;
                             code: string;
                             shortUrl: string;
+                            domain: string | null;
+                            qrUrl: string;
                             targetUrl: string;
                             title: string | null;
                             description: string | null;
@@ -1323,6 +1586,8 @@ export interface paths {
                              * @enum {string|null}
                              */
                             securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
+                            /** @description Verified custom domain of the workspace, e.g. go.example.com */
+                            domain?: string | null;
                             /** Format: date-time */
                             expiresAt?: string;
                             maxClicks?: number;
@@ -1349,6 +1614,8 @@ export interface paths {
                                     id: string;
                                     code: string;
                                     shortUrl: string;
+                                    domain: string | null;
+                                    qrUrl: string;
                                     targetUrl: string;
                                     title: string | null;
                                     description: string | null;
@@ -1439,6 +1706,8 @@ export interface paths {
                             id: string;
                             code: string;
                             shortUrl: string;
+                            domain: string | null;
+                            qrUrl: string;
                             targetUrl: string;
                             title: string | null;
                             description: string | null;
@@ -1558,6 +1827,8 @@ export interface paths {
                          * @enum {string|null}
                          */
                         securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
+                        /** @description Verified custom domain; null: Klio's own host */
+                        domain?: string | null;
                         /** Format: date-time */
                         expiresAt?: string | null;
                         maxClicks?: number | null;
@@ -1577,6 +1848,8 @@ export interface paths {
                             id: string;
                             code: string;
                             shortUrl: string;
+                            domain: string | null;
+                            qrUrl: string;
                             targetUrl: string;
                             title: string | null;
                             description: string | null;
@@ -2215,6 +2488,8 @@ export interface paths {
                             id: string;
                             code: string;
                             shortUrl: string;
+                            domain: string | null;
+                            qrUrl: string;
                             targetUrl: string;
                             title: string | null;
                             description: string | null;
@@ -3614,6 +3889,8 @@ export interface paths {
                                 id: string;
                                 code: string;
                                 shortUrl: string;
+                                domain: string | null;
+                                qrUrl: string;
                                 targetUrl: string;
                                 title: string | null;
                                 description: string | null;

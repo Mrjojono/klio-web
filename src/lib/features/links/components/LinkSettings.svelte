@@ -4,6 +4,8 @@
 	import { atLeast } from '#lib/features/workspace/roles.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Select from '#lib/ui/Select.svelte';
+	import { verifiedHostnames } from '#lib/features/domains/api.ts';
+	import { resource } from '#lib/utils/resource.svelte.ts';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
@@ -22,6 +24,14 @@
 		...MODES.map((m) => ({ value: m, label: MODE[m].label }))
 	];
 
+	// Domaine du lien : ceux vérifiés du workspace, plus le domaine actuel s'il ne l'est plus.
+	const KLIO = '';
+	const domains = resource(verifiedHostnames);
+	const domainOptions = $derived([
+		{ value: KLIO, label: "Klio's address" },
+		...[...new Set([...(domains.data ?? []), ...(link.domain ? [link.domain] : [])])].map((d) => ({ value: d, label: d }))
+	]);
+
 	let form = $state(initial());
 	let saved = $state(false);
 	$effect(() => {
@@ -38,7 +48,8 @@
 			removePassword: false,
 			publicStats: link.publicStats,
 			trackConversions: link.trackConversions,
-			securityMode: (link.securityMode ?? INHERIT) as string
+			securityMode: (link.securityMode ?? INHERIT) as string,
+			domain: link.domain ?? KLIO
 		};
 	}
 
@@ -50,6 +61,7 @@
 			maxClicks: form.maxClicks ? Number(form.maxClicks) : null,
 			publicStats: form.publicStats,
 			trackConversions: form.trackConversions,
+			...(form.domain !== (link.domain ?? KLIO) ? { domain: form.domain || null } : {}),
 			...(canProtect && form.securityMode !== (link.securityMode ?? INHERIT)
 				? { securityMode: form.securityMode === INHERIT ? null : (form.securityMode as NonNullable<Link['securityMode']>) }
 				: {}),
@@ -84,6 +96,12 @@
 		{/if}
 		<TextField label="Expires" type="datetime-local" hint="Empty: never expires." bind:value={form.expiresAt} />
 		<TextField label="Max clicks" type="number" min="1" hint="Human clicks only. Empty: no limit." bind:value={form.maxClicks} />
+		{#if domainOptions.length > 1}
+			<div>
+				<Select label="Domain" full options={domainOptions} bind:value={form.domain} />
+				<p class="hint">Changing it changes the short link: update anything already shared.</p>
+			</div>
+		{/if}
 		{#if canProtect}
 			<div>
 				<Select label="Click protection" full options={modeOptions} bind:value={form.securityMode} />

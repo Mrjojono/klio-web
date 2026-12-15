@@ -20,7 +20,7 @@ Lancer aussi les workers du backend (`bun run dev:all` dans `klio`) : sans eux, 
 - La clé admin reste acceptée (« Use the admin API key »), pour le secours.
 - La session est un cookie `httpOnly` : aucun secret n'est stocké dans le navigateur.
 - Le workspace courant est choisi dans la barre latérale. Il est envoyé dans l'en-tête `X-Klio-Workspace` et gardé dans `localStorage` (`klio.workspace`).
-- Pages de gestion : membres et invitations (`/settings/members`), clés d'API (`/settings/api-keys`), compte et workspaces (`/settings/account`), politique de protection (`/security/policy`), file des échecs de webhooks (`/webhooks`).
+- Pages de gestion : membres et invitations (`/settings/members`), clés d'API (`/settings/api-keys`), compte et workspaces (`/settings/account`), politique de protection (`/security/policy`), file des échecs de webhooks (`/webhooks`), domaines personnalisés (`/settings/domains`, choix du domaine à la création et dans les réglages d'un lien).
 
 | Commande | Rôle |
 |---|---|
@@ -80,5 +80,18 @@ La console est un site statique. Recommandé : un sous-domaine dédié (`app.kli
 location /api/ { proxy_pass http://klio-backend:3000; }
 location /     { try_files $uri /200.html; }
 ```
+
+### Vercel
+
+`vercel.json` est prêt : build `bun run build`, sortie `build/`, `/api` et `/docs` relayés vers le backend Render, toutes les autres routes servies par `200.html`.
+
+1. Vercel > Add New > Project > `Mrjojono/klio-web`. Aucune variable d'environnement n'est nécessaire, car `KLIO_API_URL` ne sert qu'en développement.
+2. Si le service Render ne s'appelle pas `klio-api`, remplacer `https://klio-api.onrender.com` dans `vercel.json`.
+3. Ajouter l'URL Vercel (ou ton domaine) comme adresse de la console. Les liens d'invitation sont construits depuis l'origine de la console.
+
+Limites du relais Vercel :
+
+- Vu du backend, les appels de la console viennent des IP de Vercel. La limite par IP (`RATE_LIMIT_MAX`, connexion 10/15 min) s'applique donc par IP Vercel, pas par utilisateur.
+- Le flux temps réel (`/api/events`) passe par le relais et peut être coupé au bout du délai de Vercel. La console se reconnecte alors.
 
 Logo : `static/logo.png` (128 px), `favicon.png` et `apple-touch-icon.png`, tirés du logo 512 px du design.

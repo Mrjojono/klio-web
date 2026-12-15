@@ -25,7 +25,7 @@ export const listClicks = (ref: string, cursor?: string, includeBots = false) =>
 export const rescanLink = (ref: string) => unwrap(api.POST('/api/links/{ref}/scan', path(ref)));
 
 /** QR code : image publique servie par le backend, sur le domaine des liens courts. */
-export const qrUrl = (link: { shortUrl: string }, size = 256) => `${link.shortUrl}/qr?size=${size}`;
+export const qrUrl = (link: { qrUrl: string }, size = 256) => `${link.qrUrl}?size=${size}`;
 
 /** Export CSV : lien direct, le cookie de session suffit pour un GET. */
 export const clicksCsvUrl = (ref: string) => withWorkspace(`/api/links/${encodeURIComponent(ref)}/clicks.csv`);

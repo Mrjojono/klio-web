@@ -42,6 +42,7 @@ export const NAV: NavGroup[] = [
 		items: [
 			{ href: '/settings/members', label: 'Members', icon: 'users' },
 			{ href: '/settings/api-keys', label: 'API keys', icon: 'key' },
+			{ href: '/settings/domains', label: 'Domains', icon: 'external' },
 			{ href: '/settings/account', label: 'Settings', icon: 'user' }
 		]
 	}

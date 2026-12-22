@@ -18,6 +18,10 @@ export const listInvitations = () => unwrap(api.GET('/api/workspace/invitations'
 export const invite = (email: string, role: WorkspaceRole) =>
 	unwrap(api.POST('/api/workspace/invitations', { body: { email, role } }));
 
+/** Nouveau lien ; le précédent cesse de marcher. */
+export const resendInvitation = (id: string) =>
+	unwrap(api.POST('/api/workspace/invitations/{id}/resend', { params: { path: { id } } }));
+
 export const revokeInvitation = (id: string) =>
 	unwrap(api.DELETE('/api/workspace/invitations/{id}', { params: { path: { id } } }));
 

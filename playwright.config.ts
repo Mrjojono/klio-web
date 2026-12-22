@@ -36,7 +36,7 @@ export default defineConfig({
 	projects: [
 		{ name: 'setup', testMatch: 'setup.e2e.ts' },
 		{ name: 'signed out', testMatch: 'public.e2e.ts', dependencies: ['setup'] },
-		{ name: 'signed in', testMatch: ['links.e2e.ts', 'viewer.e2e.ts'], dependencies: ['setup'], use: { storageState: 'test-results/session.json' } }
+		{ name: 'signed in', testMatch: ['links.e2e.ts', 'viewer.e2e.ts', 'invitations.e2e.ts'], dependencies: ['setup'], use: { storageState: 'test-results/session.json' } }
 	],
 	webServer: [
 		{

@@ -28,6 +28,7 @@
 	<Button variant="secondary" onclick={() => clip.copy(link.shortUrl)}>
 		<Icon name={clip.copied ? 'check' : 'copy'} size={15} />{clip.copied ? 'Copied' : 'Copy link'}
 	</Button>
+	<Button variant="secondary" href="/links/{link.code}/evidence"><Icon name="anchor" size={15} /> Evidence report</Button>
 	{#if session.canEdit}
 	<Button variant="secondary" loading={rescan.pending} onclick={() => rescan.run()}><Icon name="refresh" size={15} /> Rescan</Button>
 	{#if link.status === 'ACTIVE' || link.status === 'DISABLED'}

@@ -58,7 +58,7 @@ src/
 └─ routes/
    ├─ login/                   sans habillage
    └─ (app)/                   garde de session (+layout.ts), sans habillage
-      ├─ (focus)/              barre du haut + pied de page : création rapide `/`
+      ├─ (focus)/              barre du haut + pied de page : création rapide `/` (accueil public `features/landing` sans session)
       └─ (console)/            barre latérale : dashboard, analytics, liens, campagnes, sécurité, ancrage, audit
 ```
 
@@ -80,12 +80,14 @@ La console est un site statique. Recommandé : un sous-domaine dédié (`app.kli
 
 ```nginx
 location /api/ { proxy_pass http://klio-backend:3000; }
+location /docs { proxy_pass http://klio-backend:3000; }
+location /verify/ { proxy_pass http://klio-backend:3000; }
 location /     { try_files $uri /200.html; }
 ```
 
 ### Vercel
 
-`vercel.json` est prêt : build `bun run build`, sortie `build/`, `/api` et `/docs` relayés vers le backend Render, toutes les autres routes servies par `200.html`.
+`vercel.json` est prêt : build `bun run build`, sortie `build/`, `/api`, `/docs` et `/verify/<code>` relayés vers le backend Render, toutes les autres routes servies par `200.html`.
 
 1. Vercel > Add New > Project > `Mrjojono/klio-web`. Aucune variable d'environnement n'est nécessaire, car `KLIO_API_URL` ne sert qu'en développement.
 2. Si le service Render ne s'appelle pas `klio-api`, remplacer `https://klio-api.onrender.com` dans `vercel.json`.

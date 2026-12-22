@@ -20,6 +20,6 @@ export default defineConfig(({ mode }) => {
 				adapter: adapter({ fallback: '200.html' })
 			})
 		],
-		server: { proxy: { '/api': KLIO_API_URL, '/docs': KLIO_API_URL } }
+		server: { proxy: { '/api': KLIO_API_URL, '/docs': KLIO_API_URL, '/verify/': KLIO_API_URL } }
 	};
 });

@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
+	import Landing from '#lib/features/landing/components/Landing.svelte';
 	import TopBar from '#lib/features/shell/TopBar.svelte';
 	import type { LayoutProps } from './$types.ts';
 
 	let { children }: LayoutProps = $props();
 </script>
 
+{#if session.status === 'authenticated'}
 <div class="focus">
 	<TopBar />
 	<main>{@render children()}</main>
@@ -13,6 +16,9 @@
 		<a href="/dashboard">Dashboard</a>
 	</footer>
 </div>
+{:else}
+	<Landing />
+{/if}
 
 <style>
 	.focus { display: flex; flex-direction: column; min-height: 100vh; }

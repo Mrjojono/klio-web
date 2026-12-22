@@ -29,6 +29,11 @@ class Session {
 		return this.workspace?.role ?? null;
 	}
 
+	/** Faux pour un VIEWER : la console masque les actions que le backend lui refuse. */
+	get canEdit() {
+		return this.role !== 'VIEWER';
+	}
+
 	async refresh() {
 		const s = await auth.getSession();
 		this.required = s.required;

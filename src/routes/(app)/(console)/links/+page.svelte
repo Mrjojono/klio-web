@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { page } from '$app/state';
 	import { listLinks } from '#lib/features/links/api.ts';
 	import LinksTable from '#lib/features/links/components/LinksTable.svelte';
@@ -63,8 +64,10 @@
 	{#snippet actions()}
 		<a class="export" href={exportHref} download><Icon name="download" size={16} /> Export CSV</a>
 		<Button variant="secondary" href="/links/folders">Folders</Button>
-		<Button variant="secondary" href="/links/bulk">Bulk create / import</Button>
-		<Button href="/"><Icon name="plus" size={16} /> Create link</Button>
+		{#if session.canEdit}
+			<Button variant="secondary" href="/links/bulk">Bulk create / import</Button>
+			<Button href="/"><Icon name="plus" size={16} /> Create link</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -87,7 +90,7 @@
 		<LinksTable links={links.items} folders={folderNames} ontag={(t) => (tagInput = t)} />
 	{:else if !links.loading && !links.error}
 		<Empty title={filtered ? 'No link matches these filters' : 'No links yet'}>
-			{#if filtered}<Button variant="secondary" onclick={clear}>Clear filters</Button>{:else}<Button href="/">Create your first link</Button>{/if}
+			{#if filtered}<Button variant="secondary" onclick={clear}>Clear filters</Button>{:else if session.canEdit}<Button href="/">Create your first link</Button>{/if}
 		</Empty>
 	{/if}
 	<LoadMore hasMore={links.hasMore} loading={links.loading} onmore={links.more} />

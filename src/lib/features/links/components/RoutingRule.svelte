@@ -5,7 +5,7 @@
 	import TextField from '#lib/ui/TextField.svelte';
 	import { DEVICES, OSES, type RuleDraft } from '../routing.ts';
 
-	let { rule = $bindable(), index, onremove }: { rule: RuleDraft; index: number; onremove: () => void } = $props();
+	let { rule = $bindable(), index, onremove }: { rule: RuleDraft; index: number; onremove?: () => void } = $props();
 
 	function toggle(list: string[], value: string, on: boolean) {
 		return on ? [...new Set([...list, value])] : list.filter((v) => v !== value);
@@ -15,7 +15,7 @@
 <fieldset>
 	<div class="head">
 		<legend>Rule {index + 1}</legend>
-		<Button variant="ghost" size="sm" type="button" onclick={onremove} aria-label="Remove rule {index + 1}"><Icon name="trash" size={14} /> Remove</Button>
+		{#if onremove}<Button variant="ghost" size="sm" type="button" onclick={onremove} aria-label="Remove rule {index + 1}"><Icon name="trash" size={14} /> Remove</Button>{/if}
 	</div>
 	<div class="grid">
 		<TextField label="Send to" id="rule-{index}-url" type="url" placeholder="https://…" bind:value={rule.url} />

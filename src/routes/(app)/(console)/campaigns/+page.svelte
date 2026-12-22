@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { listCampaigns } from '#lib/features/campaigns/api.ts';
 	import CampaignsTable from '#lib/features/campaigns/components/CampaignsTable.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -14,7 +15,7 @@
 </script>
 
 <PageHeader title="Awareness campaigns" subtitle="Authorized phishing exercises: staff who click land on a training page, and reporting is what counts.">
-	{#snippet actions()}<Button href="/campaigns/new"><Icon name="plus" size={15} /> New campaign</Button>{/snippet}
+	{#snippet actions()}{#if session.canEdit}<Button href="/campaigns/new"><Icon name="plus" size={15} /> New campaign</Button>{/if}{/snippet}
 </PageHeader>
 
 {#if campaigns.error}<Notice>{campaigns.error.message}</Notice>{/if}
@@ -23,7 +24,7 @@
 		{#if campaigns.items.length}
 			<CampaignsTable campaigns={campaigns.items} />
 		{:else if !campaigns.loading}
-			<Empty title="No campaign yet"><Button href="/campaigns/new">Create the first one</Button></Empty>
+			<Empty title="No campaign yet">{#if session.canEdit}<Button href="/campaigns/new">Create the first one</Button>{/if}</Empty>
 		{/if}
 		<LoadMore hasMore={campaigns.hasMore} loading={campaigns.loading} onmore={campaigns.more} />
 	</Card>

@@ -86,6 +86,7 @@
 </script>
 
 <form onsubmit={submit}>
+	<fieldset disabled={!session.canEdit}>
 	<div class="grid">
 		<div class="wide"><TextField label="Destination URL" type="url" required bind:value={form.targetUrl} /></div>
 		<TextField label="Title" hint="Shown in social previews." bind:value={form.title} />
@@ -133,11 +134,17 @@
 		<Checkbox label="Public statistics" hint="Anyone can see and verify the click counts." bind:checked={form.publicStats} />
 		<Checkbox label="Track conversions" hint="Adds klio_id to the destination URL." bind:checked={form.trackConversions} />
 	</div>
+	</fieldset>
 	{#if save.error}<Notice>{save.error.message}</Notice>{/if}
-	<div><Button type="submit" loading={save.pending}>{saved ? 'Saved' : 'Save changes'}</Button></div>
+	{#if session.canEdit}
+		<div><Button type="submit" loading={save.pending}>{saved ? 'Saved' : 'Save changes'}</Button></div>
+	{:else}
+		<p class="hint">Read-only: your role in this workspace is Viewer.</p>
+	{/if}
 </form>
 
 <style>
+	fieldset { display: contents; }
 	form { display: flex; flex-direction: column; gap: 20px; }
 	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; align-items: start; }
 	.wide { grid-column: 1 / -1; }

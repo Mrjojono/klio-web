@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { changeCampaignLinks, deleteMarketingCampaign, getCampaignStats, updateMarketingCampaign } from '#lib/features/marketing/api.ts';
@@ -78,8 +79,10 @@
 		</div>
 		<div class="actions">
 			<Select aria-label="Period" bind:value={period} options={periods} />
+			{#if session.canEdit}
 			<Button variant="secondary" onclick={() => (editing = { name: c.name, description: c.description ?? '', startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt) })}>Edit</Button>
 			<Button variant="ghost" onclick={() => remove_.run()}>Delete</Button>
+			{/if}
 		</div>
 	</header>
 
@@ -115,8 +118,10 @@
 
 	<Card title="Links" padded={false}>
 		<form class="addlinks" onsubmit={submitLinks}>
+			{#if session.canEdit}
 			<TextField label="Add links" hideLabel placeholder="Short codes or links, separated by spaces or commas" bind:value={codes} />
 			<Button type="submit" variant="secondary" loading={add.pending} disabled={!codes.trim()}>Add</Button>
+			{/if}
 			<a class="muted" href="/links?campaignId={id}">See in the links list</a>
 		</form>
 		{#if add.error}<div class="pad"><Notice>{add.error.message}</Notice></div>{/if}
@@ -131,7 +136,7 @@
 							<td class="muted ellipsis">{shortUrl(l.targetUrl, 56)}</td>
 							<td class="num">{formatInt(l.clicks)}</td>
 							<td class="num">{formatInt(l.uniqueVisitors)}</td>
-							<td class="right"><Button variant="ghost" size="sm" onclick={() => remove.run(l.linkId)}>Remove</Button></td>
+							<td class="right">{#if session.canEdit}<Button variant="ghost" size="sm" onclick={() => remove.run(l.linkId)}>Remove</Button>{/if}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -140,7 +145,7 @@
 				<p class="muted pad note">Showing the {s.links.length} links with clicks in this period out of {formatInt(c.linkCount ?? 0)}. <a href="/links?campaignId={id}">See all links</a></p>
 			{/if}
 		{:else}
-			<p class="muted pad note">{(c.linkCount ?? 0) ? 'No clicks on these links in this period.' : 'No links yet: add short codes above.'}</p>
+			<p class="muted pad note">{(c.linkCount ?? 0) ? 'No clicks on these links in this period.' : session.canEdit ? 'No links yet: add short codes above.' : 'No links yet.'}</p>
 		{/if}
 	</Card>
 {/if}

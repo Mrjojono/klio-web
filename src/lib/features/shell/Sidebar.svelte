@@ -22,12 +22,12 @@
 			<Icon name={open ? 'close' : 'menu'} size={20} /><span class="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
 		</button>
 	</div>
-	<div class="create"><WorkspaceSwitcher /><Button href="/" class="w-full"><Icon name="plus" /> Create link</Button></div>
+	<div class="create"><WorkspaceSwitcher />{#if session.canEdit}<Button href="/" class="w-full"><Icon name="plus" /> Create link</Button>{/if}</div>
 	<nav aria-label="Main" id="main-nav">
 		{#each NAV as group (group.label)}
 			<div class="group">
 				<p>{group.label}</p>
-				{#each group.items as item (item.href)}
+				{#each group.items.filter((i) => session.canEdit || !i.editors) as item (item.href)}
 					<a href={item.href} class="item" class:on={isActive(item.href, page.url.pathname)}
 						aria-current={isActive(item.href, page.url.pathname) ? 'page' : undefined}>
 						<Icon name={item.icon} />

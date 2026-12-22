@@ -6,7 +6,8 @@
 
 	let { reports, onresolve, busy = null }: {
 		reports: AbuseReport[];
-		onresolve: (report: AbuseReport, action: 'dismiss' | 'block') => void;
+		/** Absent : lecture seule. */
+		onresolve?: (report: AbuseReport, action: 'dismiss' | 'block') => void;
 		busy?: string | null;
 	} = $props();
 
@@ -25,7 +26,7 @@
 				<td class="muted">{formatRelative(r.createdAt)}</td>
 				<td><Badge tone={STATUS[r.status]}>{LABEL[r.status]}</Badge></td>
 				<td class="end">
-					{#if r.status === 'OPEN'}
+					{#if r.status === 'OPEN' && onresolve}
 						<Button size="sm" variant="ghost" disabled={busy === r.id} onclick={() => onresolve(r, 'dismiss')}>Dismiss</Button>
 						<Button size="sm" variant="danger" loading={busy === r.id} onclick={() => onresolve(r, 'block')}>Block link</Button>
 					{/if}

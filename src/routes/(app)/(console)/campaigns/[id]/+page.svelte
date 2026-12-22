@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { deleteCampaign, endCampaign, getCampaign, launchCampaign } from '#lib/features/campaigns/api.ts';
@@ -48,6 +49,7 @@
 			<h1>{c.name} <Badge tone={CAMPAIGN_STATUS[c.status].tone}>{CAMPAIGN_STATUS[c.status].label}</Badge></h1>
 			<p class="muted">“{c.subject}” from {c.fromName} · authorized by {c.authorizedBy} · staff informed {formatDate(c.employeesInformedAt)}</p>
 		</div>
+		{#if session.canEdit}
 		<div class="actions">
 			{#if c.status === 'DRAFT'}
 				<Button loading={launch.pending} disabled={!c.stats.targets} onclick={() => launch.run()}><Icon name="play" size={15} /> Launch</Button>
@@ -56,6 +58,7 @@
 			{/if}
 			<Button variant="danger" loading={remove.pending} onclick={() => remove.run()}><Icon name="trash" size={15} /> Delete</Button>
 		</div>
+		{/if}
 	</header>
 
 	{#if message}<Notice tone="teal">{message}</Notice>{/if}
@@ -63,7 +66,7 @@
 
 	<CampaignStats stats={c.stats} />
 
-	{#if c.status === 'DRAFT'}
+	{#if c.status === 'DRAFT' && session.canEdit}
 		<Card title="Add recipients"><TargetsForm campaignId={id} onadded={() => campaign.reload()} /></Card>
 	{/if}
 

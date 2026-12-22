@@ -1,6 +1,6 @@
 import type { IconName } from '#lib/ui/icons.ts';
 
-export type NavItem = { href: string; label: string; icon: IconName };
+export type NavItem = { href: string; label: string; icon: IconName; /** Page inutile en lecture seule. */ editors?: boolean };
 export type NavGroup = { label: string; items: NavItem[] };
 
 /** Menu de la barre latérale (groupe (console)). La création rapide `/` est hors console. */
@@ -26,7 +26,7 @@ export const NAV: NavGroup[] = [
 		items: [
 			{ href: '/security/policy', label: 'Protection policy', icon: 'shield' },
 			{ href: '/security/detection', label: 'Detection rules', icon: 'flag' },
-			{ href: '/security/check', label: 'Link checker', icon: 'search' },
+			{ href: '/security/check', label: 'Link checker', icon: 'search', editors: true },
 			{ href: '/security/events', label: 'Click decisions', icon: 'log' },
 			{ href: '/security/reports', label: 'Abuse reports', icon: 'flag' },
 			{ href: '/security/feeds', label: 'Threat feeds', icon: 'feed' }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EditorsOnly from '#lib/features/workspace/components/EditorsOnly.svelte';
 	import CreateLinkForm from '#lib/features/links/components/CreateLinkForm.svelte';
 	import LinkReady from '#lib/features/links/components/LinkReady.svelte';
 	import type { Link } from '#lib/features/links/types.ts';
@@ -7,6 +8,7 @@
 </script>
 
 <section>
+	<EditorsOnly>
 	<h1>Make it shorter.</h1>
 	<p class="muted">One link. A thousand possibilities. Every click traced, every destination checked.</p>
 	{#if created}
@@ -16,6 +18,7 @@
 	{/if}
 	<p class="foot muted">Secure links. Trackable clicks. Verifiable traces.</p>
 	<p class="foot muted">Expiration, password, routing and webhooks are set in the link details.</p>
+	</EditorsOnly>
 </section>
 
 <style>

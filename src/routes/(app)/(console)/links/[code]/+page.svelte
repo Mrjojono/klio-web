@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { page } from '$app/state';
 	import { clicksCsvUrl, getLink, getLinkStats, qrUrl } from '#lib/features/links/api.ts';
 	import LiveClicks from '#lib/features/live/components/LiveClicks.svelte';
@@ -104,8 +105,8 @@
 		<Card title="Marketing campaigns"><LinkCampaigns {code} /></Card>
 		<Card title="History"><LinkHistory linkId={l.id} /></Card>
 	</div>
-	<Card title="Routing"><RoutingEditor link={l} onsaved={link.set} /></Card>
-	<Card title="Webhook"><WebhookCard link={l} onchange={link.set} /></Card>
+	{#if session.canEdit || l.routing}<Card title="Routing"><RoutingEditor link={l} onsaved={link.set} /></Card>{/if}
+	{#if session.canEdit || l.webhookConfigured}<Card title="Webhook"><WebhookCard link={l} onchange={link.set} /></Card>{/if}
 
 	{#if l.trackConversions}
 		<Card title="Conversions" padded={false}><ConversionsTable {code} /></Card>

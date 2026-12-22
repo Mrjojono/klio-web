@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { getOverview } from '#lib/features/overview/api.ts';
 	import KpiRow from '#lib/features/overview/components/KpiRow.svelte';
 	import TopLinks from '#lib/features/overview/components/TopLinks.svelte';
@@ -18,7 +19,7 @@
 </script>
 
 <PageHeader title={greeting} subtitle="Here is what happened with your links over the last 7 days.">
-	{#snippet actions()}<Button href="/"><Icon name="plus" size={15} /> Create link</Button>{/snippet}
+	{#snippet actions()}{#if session.canEdit}<Button href="/"><Icon name="plus" size={15} /> Create link</Button>{/if}{/snippet}
 </PageHeader>
 
 {#if overview.error}

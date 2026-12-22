@@ -48,9 +48,16 @@ export function formatDelta(current: number, previous: number): string | null {
 	return `${pct >= 0 ? '+' : ''}${pct.toFixed(Math.abs(pct) < 10 ? 1 : 0)}%`;
 }
 
-/** Montant en unités mineures (centimes) → « €12.50 » ; « 12.50 » si la devise n'a pas été donnée. */
-export const formatMoney = (minor: number, currency: string | null) =>
-	new Intl.NumberFormat('en', currency ? { style: 'currency', currency } : { minimumFractionDigits: 2 }).format(minor / 100);
+/**
+ * Montant dans la plus petite unité de la devise → « €12.50 ». Le nombre de décimales dépend de la
+ * devise : 2 pour l'euro, 0 pour le franc CFA ou le yen, 3 pour le dinar koweïtien.
+ * Sans devise : « 12.50 ».
+ */
+export function formatMoney(minor: number, currency: string | null): string {
+	if (!currency) return new Intl.NumberFormat('en', { minimumFractionDigits: 2 }).format(minor / 100);
+	const format = new Intl.NumberFormat('en', { style: 'currency', currency });
+	return format.format(minor / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
+}
 
 /** Valeur pour <input type="datetime-local"> (heure locale), et l'inverse. */
 export const toLocalInput = (iso: string | null | undefined) => {

@@ -3560,7 +3560,7 @@ export interface paths {
                                 custom: number;
                                 revenue: {
                                     currency: string | null;
-                                    /** @description In minor units (cents) */
+                                    /** @description In the smallest unit of the currency: cents for EUR, whole francs for XOF */
                                     amount: number;
                                 }[];
                             };
@@ -3570,7 +3570,7 @@ export interface paths {
                                 custom: number;
                                 revenue: {
                                     currency: string | null;
-                                    /** @description In minor units (cents) */
+                                    /** @description In the smallest unit of the currency: cents for EUR, whole francs for XOF */
                                     amount: number;
                                 }[];
                                 value: string;
@@ -4078,7 +4078,7 @@ export interface paths {
                         /** @enum {string} */
                         type: "LEAD" | "SALE" | "CUSTOM";
                         name?: string;
-                        /** @description In minor units (cents) */
+                        /** @description In the smallest unit of the currency: 4990 for 49.90 EUR, 5000 for 5000 XOF (no cents) */
                         amount?: number;
                         currency?: string;
                         /** @description Client-side identifier: makes the call idempotent */

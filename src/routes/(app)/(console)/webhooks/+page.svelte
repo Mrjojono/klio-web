@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { getReliability, listWorkspaceDeliveries, retryFailed } from '#lib/features/webhooks/api.ts';
 	import DeliveriesTable from '#lib/features/webhooks/components/DeliveriesTable.svelte';
 	import type { Delivery, DeliveryStatus } from '#lib/features/webhooks/types.ts';
@@ -71,13 +72,13 @@
 	{#snippet actions()}
 		<div class="bar">
 			<Select aria-label="Status" options={statuses} bind:value={status} onchange={() => deliveries.reload()} />
-			{#if status === 'FAILED' && deliveries.items.length}
+			{#if session.canEdit && status === 'FAILED' && deliveries.items.length}
 				<Button variant="secondary" loading={retryAll.pending} onclick={() => retryAll.run()}>Retry all failed</Button>
 			{/if}
 		</div>
 	{/snippet}
 	{#if deliveries.items.length}
-		<DeliveriesTable deliveries={deliveries.items} onretry={(d) => retryOne.run(d)} />
+		<DeliveriesTable deliveries={deliveries.items} onretry={session.canEdit ? (d) => retryOne.run(d) : undefined} />
 	{:else if !deliveries.loading && !deliveries.error}
 		<Empty title={status === 'FAILED' ? 'No failed delivery' : 'No delivery'}>
 			Failed deliveries land here after every retry is used, so you can send them again.

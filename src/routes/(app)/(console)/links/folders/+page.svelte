@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { createFolder, deleteFolder, listFolders, renameFolder, type Folder } from '#lib/features/links/groups.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -44,6 +45,7 @@
 <nav class="crumbs muted"><a href="/links">Links</a> / Folders</nav>
 <PageHeader title="Folders" subtitle="Sort your links. A link is in one folder at most; deleting a folder keeps its links." />
 
+{#if session.canEdit}
 <Card>
 	<form class="new" onsubmit={submit}>
 		<TextField label="New folder" placeholder="e.g. Spring sale" maxlength={100} bind:value={name} />
@@ -51,6 +53,7 @@
 	</form>
 	{#if create.error}<Notice>{create.error.message}</Notice>{/if}
 </Card>
+{/if}
 
 {#if folders.error}<Notice title="Could not load folders">{folders.error.message}</Notice>{/if}
 {#if rename.error}<Notice>{rename.error.message}</Notice>{/if}
@@ -76,7 +79,7 @@
 						</td>
 						<td class="num">{formatInt(f.linkCount ?? 0)}</td>
 						<td class="actions">
-							{#if editing?.id !== f.id}
+							{#if session.canEdit && editing?.id !== f.id}
 								<Button variant="ghost" size="sm" onclick={() => (editing = { id: f.id, name: f.name })}>Rename</Button>
 								<Button variant="ghost" size="sm" onclick={() => remove.run(f)}>Delete</Button>
 							{/if}
@@ -86,7 +89,7 @@
 			</tbody>
 		</table>
 	{:else if folders.data}
-		<Empty title="No folders yet">Create one above, then pick it when you create or edit a link.</Empty>
+		<Empty title="No folders yet">{session.canEdit ? 'Create one above, then pick it when you create or edit a link.' : 'Members of this workspace can create them.'}</Empty>
 	{/if}
 </Card>
 

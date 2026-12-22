@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { listAbuseReports, resolveAbuseReport } from '#lib/features/security/api.ts';
 	import ReportsTable from '#lib/features/security/components/ReportsTable.svelte';
 	import type { AbuseReport } from '#lib/features/security/types.ts';
@@ -43,7 +44,7 @@
 {#if !reports.error || reports.items.length}
 	<Card padded={false}>
 		{#if reports.items.length}
-			<ReportsTable reports={reports.items} {busy} onresolve={(r, how) => resolve.run(r, how)} />
+			<ReportsTable reports={reports.items} {busy} onresolve={session.canEdit ? (r, how) => resolve.run(r, how) : undefined} />
 		{:else if !reports.loading}
 			<Empty title={status === 'OPEN' ? 'No open reports' : 'No reports'} />
 		{/if}

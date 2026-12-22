@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { changeCampaignLinks, listMarketingCampaigns } from '#lib/features/marketing/api.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -33,14 +34,16 @@
 		{#each mine.data as c (c.id)}
 			<li>
 				<a href="/marketing/{c.id}">{c.name}</a>
-				<Button variant="ghost" size="sm" onclick={() => remove.run(c.id)}>Remove</Button>
+				{#if session.canEdit}<Button variant="ghost" size="sm" onclick={() => remove.run(c.id)}>Remove</Button>{/if}
 			</li>
 		{/each}
 	</ul>
 {:else if mine.data}
 	<p class="muted">Not in any campaign.</p>
 {/if}
-{#if options.length > 1}
+{#if !session.canEdit}
+	<!-- Lecture seule : la liste suffit. -->
+{:else if options.length > 1}
 	<div class="add">
 		<Select aria-label="Campaign" options={options} bind:value={pick} />
 		<Button variant="secondary" size="sm" disabled={!pick} loading={add.pending} onclick={() => add.run()}>Add</Button>

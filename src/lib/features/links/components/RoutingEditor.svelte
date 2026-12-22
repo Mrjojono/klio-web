@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -36,19 +37,22 @@
 </script>
 
 <form onsubmit={submit}>
+	<fieldset disabled={!session.canEdit}>
 	<section>
 		<div class="intro">
 			<h3>Rules</h3>
 			<p class="muted">Send visitors to another page by country, device or system. The first matching rule wins.</p>
 		</div>
 		{#each draft.rules as _, i (i)}
-			<RoutingRule bind:rule={draft.rules[i]!} index={i} onremove={() => draft.rules.splice(i, 1)} />
+			<RoutingRule bind:rule={draft.rules[i]!} index={i} onremove={session.canEdit ? () => draft.rules.splice(i, 1) : undefined} />
 		{/each}
+		{#if session.canEdit}
 		<div>
 			<Button variant="secondary" size="sm" type="button" onclick={() => draft.rules.push({ url: '', countries: '', devices: [], os: [] })}>
 				<Icon name="plus" size={14} /> Add rule
 			</Button>
 		</div>
+		{/if}
 	</section>
 
 	<section>
@@ -61,9 +65,10 @@
 				<span class="letter">{String.fromCharCode(65 + i)}</span>
 				<TextField label="Variant {String.fromCharCode(65 + i)} URL" id="variant-{i}-url" type="url" placeholder="https://…" bind:value={v.url} />
 				<TextField label="Weight" id="variant-{i}-weight" type="number" min="1" max="100" hint="{share(v.weight)}% of visitors" bind:value={v.weight} />
-				<Button variant="ghost" size="sm" type="button" onclick={() => draft.variants.splice(i, 1)} aria-label="Remove variant {String.fromCharCode(65 + i)}"><Icon name="trash" size={14} /></Button>
+				{#if session.canEdit}<Button variant="ghost" size="sm" type="button" onclick={() => draft.variants.splice(i, 1)} aria-label="Remove variant {String.fromCharCode(65 + i)}"><Icon name="trash" size={14} /></Button>{/if}
 			</div>
 		{/each}
+		{#if session.canEdit}
 		<div>
 			<Button
 				variant="secondary"
@@ -78,14 +83,17 @@
 				<Icon name="plus" size={14} /> Add variant
 			</Button>
 		</div>
+		{/if}
 	</section>
 
+	</fieldset>
 	{#if invalid}<Notice title="Check the routing">{invalid}</Notice>{/if}
 	{#if save.error}<Notice>{save.error.message}</Notice>{/if}
-	<div><Button type="submit" loading={save.pending}>{saved ? 'Saved' : 'Save routing'}</Button></div>
+	{#if session.canEdit}<div><Button type="submit" loading={save.pending}>{saved ? 'Saved' : 'Save routing'}</Button></div>{/if}
 </form>
 
 <style>
+	fieldset { display: contents; }
 	form { display: flex; flex-direction: column; gap: 24px; }
 	section { display: flex; flex-direction: column; gap: 12px; }
 	h3 { margin: 0; font-size: 15px; font-weight: 600; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import Badge from '#lib/ui/Badge.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -53,10 +54,12 @@
 
 {#if link.webhookConfigured}
 	<p class="url"><span class="mono ellipsis">{link.webhookUrl}</span></p>
+	{#if session.canEdit}
 	<div class="actions">
 		<Button variant="secondary" loading={test.pending} onclick={() => test.run()}>Send test event</Button>
 		<Button variant="ghost" loading={remove.pending} onclick={() => remove.run()}>Remove</Button>
 	</div>
+	{/if}
 	{#if deliveries.items.length}
 		<ul>
 			{#each deliveries.items as d (d.id)}
@@ -64,7 +67,7 @@
 					<Badge tone={TONE[d.status]}>{d.status.toLowerCase()}</Badge>
 					<span class="mono">{d.event}</span>
 					<span class="muted">{d.lastStatusCode ?? ''} · {formatRelative(d.createdAt)}</span>
-					{#if d.status === 'FAILED'}<button class="link" onclick={() => retry.run(d.id)}>Retry</button>{/if}
+					{#if d.status === 'FAILED' && session.canEdit}<button class="link" onclick={() => retry.run(d.id)}>Retry</button>{/if}
 				</li>
 			{/each}
 		</ul>

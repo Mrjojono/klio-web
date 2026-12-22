@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { goto } from '$app/navigation';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -27,6 +28,7 @@
 	<Button variant="secondary" onclick={() => clip.copy(link.shortUrl)}>
 		<Icon name={clip.copied ? 'check' : 'copy'} size={15} />{clip.copied ? 'Copied' : 'Copy link'}
 	</Button>
+	{#if session.canEdit}
 	<Button variant="secondary" loading={rescan.pending} onclick={() => rescan.run()}><Icon name="refresh" size={15} /> Rescan</Button>
 	{#if link.status === 'ACTIVE' || link.status === 'DISABLED'}
 		<Button variant="secondary" loading={toggle.pending} onclick={() => toggle.run()}>
@@ -34,6 +36,7 @@
 		</Button>
 	{/if}
 	<Button variant="danger" loading={remove.pending} onclick={() => remove.run()}><Icon name="trash" size={15} /> Delete</Button>
+	{/if}
 </div>
 {#if error}<Notice>{error.message}</Notice>{/if}
 

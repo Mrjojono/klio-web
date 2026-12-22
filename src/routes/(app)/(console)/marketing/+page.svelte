@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { createMarketingCampaign, listMarketingCampaigns } from '#lib/features/marketing/api.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -47,6 +48,7 @@
 	{/snippet}
 </PageHeader>
 
+{#if session.canEdit}
 <Card>
 	<form class="new" onsubmit={submit}>
 		<TextField label="New campaign" placeholder="e.g. Black Friday newsletter" maxlength={100} bind:value={name} />
@@ -54,6 +56,7 @@
 	</form>
 	{#if create.error}<Notice>{create.error.message}</Notice>{/if}
 </Card>
+{/if}
 
 <div class="filters">
 	<TextField label="Search campaigns" hideLabel type="search" placeholder="Search campaigns" bind:value={search}>
@@ -80,7 +83,7 @@
 			</tbody>
 		</table>
 	{:else if !campaigns.loading}
-		<Empty title={q.current ? 'No campaign matches' : 'No campaigns yet'}>Create one above, then add links to it.</Empty>
+		<Empty title={q.current ? 'No campaign matches' : 'No campaigns yet'}>{session.canEdit ? 'Create one above, then add links to it.' : 'Members of this workspace can create them.'}</Empty>
 	{/if}
 	<LoadMore hasMore={campaigns.hasMore} loading={campaigns.loading} onmore={campaigns.more} />
 </Card>

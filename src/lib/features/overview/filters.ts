@@ -119,6 +119,13 @@ export function toQuery(s: AnalyticsState, now = Date.now()) {
 	};
 }
 
+/** La période va-t-elle jusqu'à maintenant ? Sinon, un clic en direct n'y entre pas. */
+export function isCurrent(s: AnalyticsState, now = Date.now()): boolean {
+	if (s.days !== 'custom') return true;
+	const [y, m, d] = s.to.split('-').map(Number);
+	return new Date(y!, m! - 1, d! + 1).getTime() > now;
+}
+
 export function periodLabel(s: AnalyticsState): string {
 	if (s.days !== 'custom') return RANGES.find((r) => r.value === s.days)?.label ?? `Last ${s.days} days`;
 	const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });

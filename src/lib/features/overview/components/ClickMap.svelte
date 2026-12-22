@@ -5,10 +5,18 @@
 	import { onMount } from 'svelte';
 	import { formatInt, formatPercent } from '#lib/utils/format.ts';
 	import countriesUrl from '../map/countries.json?url';
-	import { placeName, toMarkers, type LatLng, type Places } from '../map/places.ts';
+	import type { LiveClick } from '#lib/features/live/live.svelte.ts';
+	import { liveAt, placeName, toMarkers, type LatLng, type Places } from '../map/places.ts';
 
 	/** Carte des clics. Le fond est servi par la console : aucune requête vers un service de tuiles. */
-	let { data, onselect }: { data: Places; onselect: (place: Places['places'][number]) => void } = $props();
+	let { data, onselect, live = null }: {
+		data: Places;
+		onselect: (place: Places['places'][number]) => void;
+		/** Derniers clics en direct, du plus récent au plus ancien ; null : direct coupé. */
+		live?: LiveClick[] | null;
+	} = $props();
+	const following = $derived(live !== null);
+	const PULSE_MS = 4_000;
 
 	type Countries = FeatureCollection<MultiPolygon, { code: string | null; center: LatLng }>;
 	let box: HTMLDivElement;
@@ -67,8 +75,23 @@
 			const circle: CircleMarker = L.circleMarker(m.at, { radius: m.radius, className: m.countryOnly ? 'clicks country-only' : 'clicks' });
 			circle.bindTooltip(tooltip(placeName(m.place), detail), { direction: 'top' }).on('click', () => onselect(m.place)).addTo(circles);
 		}
-		if (markers.length) map.fitBounds(L.latLngBounds(markers.map((m) => m.at)), { padding: [40, 40], maxZoom: 4, animate: false });
+		// En direct, un clic peut venir de n'importe où : le monde entier reste visible.
+		if (markers.length && !following) map.fitBounds(L.latLngBounds(markers.map((m) => m.at)), { padding: [40, 40], maxZoom: 4, animate: false });
 		else map.setView([25, 10], 1, { animate: false });
+	});
+
+	const shown = new WeakSet<LiveClick>();
+	$effect(() => {
+		if (!ready || !live) return;
+		const { L, map, centers } = ready;
+		for (const e of live) {
+			if (shown.has(e)) break;
+			shown.add(e);
+			const at = liveAt(e, centers);
+			if (!at) continue;
+			const pulse = L.circleMarker(at, { radius: 9, className: 'pulse', interactive: false }).addTo(map);
+			setTimeout(() => pulse.remove(), PULSE_MS);
+		}
 	});
 </script>
 
@@ -85,6 +108,9 @@
 	.map :global(.clicks) { fill: var(--teal); fill-opacity: 0.6; stroke: var(--surface); stroke-width: 2; stroke-opacity: 1; }
 	.map :global(.clicks:hover) { fill-opacity: 0.85; }
 	.map :global(.country-only) { fill-opacity: 0.25; stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 4 3; }
+	.map :global(.pulse) { fill: var(--linen-ink); fill-opacity: 0.9; stroke: var(--surface); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pulse 4s ease-out both; }
+	@keyframes -global-pulse { 0% { transform: scale(0.2); } 10% { transform: scale(1.5); } 25%, 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) { .map :global(.pulse) { animation: none; } }
 	.map :global(.leaflet-tooltip) { padding: 8px 12px; font-size: 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 4px 14px rgb(0 0 0 / 8%); }
 	.map :global(.leaflet-tooltip::before) { display: none; }
 	.map :global(.leaflet-bar) { border: 1px solid var(--border); box-shadow: none; }

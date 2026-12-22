@@ -3027,6 +3027,13 @@ export interface paths {
                     limit?: number;
                     cursor?: string;
                     status?: "open" | "reviewed";
+                    /** @description Only spikes still active at or after this date */
+                    from?: string;
+                    /** @description Only spikes that started before this date */
+                    to?: string;
+                    linkId?: string;
+                    folderId?: string;
+                    campaignId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -4026,6 +4033,24 @@ export interface paths {
                 query?: {
                     /** @description id or code: filter on one link */
                     link?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
+                    linkId?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    includeBots?: string;
                 };
                 header?: never;
                 path?: never;

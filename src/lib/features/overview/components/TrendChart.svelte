@@ -1,14 +1,16 @@
 <script lang="ts">
 	import { formatCompact, formatInt } from '#lib/utils/format.ts';
+	import { spikesByBucket, type SpikeMark } from '../spikes.ts';
 	import type { Overview } from '../types.ts';
 
 	type Point = Overview['timeseries'][number];
 	/** Période en barres, période précédente en ligne, alignées par position. */
-	let { series, previous, interval, metric }: {
+	let { series, previous, interval, metric, spikes = [] }: {
 		series: Point[];
 		previous: Point[];
 		interval: Overview['range']['interval'];
 		metric: 'clicks' | 'uniqueVisitors';
+		spikes?: SpikeMark[];
 	} = $props();
 
 	const unit = $derived(metric === 'clicks' ? 'clicks' : 'visitors');
@@ -41,11 +43,14 @@
 		e.preventDefault();
 		active = Math.min(series.length - 1, Math.max(0, (at ?? (step > 0 ? -1 : series.length)) + step));
 	}
+	const marks = $derived(spikesByBucket(series.map((p) => p.bucket), spikes));
+	const SHOWN = 3;
+	const spikeText = (s: SpikeMark) => `/${s.link.code}: ${formatInt(s.peakClicks)} clicks in 10 min`;
 	const total = $derived(series.reduce((n, p) => n + p[metric], 0));
-	const summary = $derived(at == null ? `${unit} over time, ${series.length} points. Use the arrow keys to read them.` : `${label(series[at]!.bucket)}: ${formatInt(series[at]![metric])} ${unit}, previous period ${formatInt(before[at]!)}`);
+	const summary = $derived(at == null ? `${unit} over time, ${series.length} points. Use the arrow keys to read them.` : `${label(series[at]!.bucket)}: ${formatInt(series[at]![metric])} ${unit}, previous period ${formatInt(before[at]!)}${marks.get(at)?.length ? `. Unusual clicks on ${marks.get(at)!.slice(0, SHOWN).map(spikeText).join(', ')}` : ''}`);
 </script>
 
-<div class="legend muted"><span><i class="bar-key"></i>This period</span><span><i class="line-key"></i>Previous period</span></div>
+<div class="legend muted"><span><i class="bar-key"></i>This period</span><span><i class="line-key"></i>Previous period</span>{#if marks.size}<a href="/alerts"><i class="spike-key"></i>Unusual clicks</a>{/if}</div>
 <div class="frame">
 	<div class="scale muted" aria-hidden="true"><span>{formatCompact(max)}</span><span>{formatCompact(max / 2)}</span><span>0</span></div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
@@ -55,6 +60,7 @@
 			<div class="col" class:on={i === at}><span class="bar" style:height="{(p[metric] / max) * 100}%"></span></div>
 		{/each}
 		<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="halo" d={path} /><path d={path} /></svg>
+		{#each marks.keys() as i (i)}<i class="spike-key mark" style:left="{((i + 0.5) / series.length) * 100}%" aria-hidden="true"></i>{/each}
 		{#if !total}<p class="none muted">No {unit} in this period.</p>{/if}
 		{#if at != null}
 			{@const x = ((at + 0.5) / series.length) * 100}
@@ -62,6 +68,8 @@
 				<span class="muted">{label(series[at]!.bucket)}</span>
 				<span><i class="bar-key"></i><strong>{formatInt(series[at]![metric])}</strong> {unit}</span>
 				{#if previous[at]}<span class="muted"><i class="line-key"></i><strong>{formatInt(before[at]!)}</strong> {label(previous[at]!.bucket)}</span>{/if}
+				{#each (marks.get(at) ?? []).slice(0, SHOWN) as s, n (n)}<span class="unusual"><i class="spike-key"></i>{spikeText(s)}</span>{/each}
+				{#if (marks.get(at)?.length ?? 0) > SHOWN}<span class="muted">and {marks.get(at)!.length - SHOWN} more</span>{/if}
 			</div>
 		{/if}
 	</div>
@@ -69,10 +77,15 @@
 {#if series.length}<div class="axis muted"><span>{label(series[0]!.bucket)}</span><span>{label(series.at(-1)!.bucket)}</span></div>{/if}
 
 <style>
-	.legend { display: flex; gap: 16px; font-size: 12px; margin-bottom: 10px; }
-	.legend span, .tip span { display: flex; align-items: center; gap: 6px; }
+	.legend { display: flex; gap: 16px; font-size: 12px; margin-bottom: 18px; }
+	.legend a { color: inherit; }
+	.legend span, .legend a, .tip span { display: flex; align-items: center; gap: 6px; }
 	.bar-key { width: 10px; height: 10px; border-radius: 2px; background: var(--teal); }
 	.line-key { width: 12px; height: 2px; background: var(--muted); }
+	/* Losange, pas seulement une couleur : reconnaissable sans distinguer les teintes. */
+	.spike-key { flex: none; width: 8px; height: 8px; margin: 0 2px; border-radius: 1px; background: var(--linen-ink); transform: rotate(45deg); }
+	.mark { position: absolute; top: -13px; margin: 0 0 0 -4px; pointer-events: none; }
+	.unusual { color: var(--linen-ink); }
 	.frame { display: flex; gap: 10px; }
 	.scale { display: flex; flex-direction: column; justify-content: space-between; margin: -7px 0; font-size: 11px; line-height: 14px; text-align: right; min-width: 26px; font-variant-numeric: tabular-nums; }
 	.plot { position: relative; flex: 1; min-width: 0; height: 220px; display: flex; touch-action: pan-y; border-bottom: 1px solid var(--border);

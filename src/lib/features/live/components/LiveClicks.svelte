@@ -6,7 +6,7 @@
 
 	/** `code` : un seul lien ; sinon tous les liens. */
 	let { code, showLink = !code }: { code?: string; showLink?: boolean } = $props();
-	const live = liveClicks(() => code);
+	const live = liveClicks(() => ({ link: code }));
 </script>
 
 <div class="head">

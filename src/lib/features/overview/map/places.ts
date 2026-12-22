@@ -27,4 +27,9 @@ export function toMarkers(places: Place[], centers: ReadonlyMap<string, LatLng>)
 		.sort((a, b) => b.place.clicks - a.place.clicks);
 }
 
-export const placeName = (p: Place) => [p.city, p.country ?? p.countryCode].filter(Boolean).join(', ') || 'Unknown';
+/** Où montrer un clic en direct : sa position, sinon le centre de son pays, sinon nulle part. */
+export function liveAt(e: { position?: { latitude: number; longitude: number } | null; click: { countryCode: string | null } }, centers: ReadonlyMap<string, LatLng>): LatLng | null {
+	return e.position ? [e.position.latitude, e.position.longitude] : (centers.get(e.click.countryCode ?? '') ?? null);
+}
+
+export const placeName = (p: Pick<Place, 'city' | 'country' | 'countryCode'>) => [p.city, p.country ?? p.countryCode].filter(Boolean).join(', ') || 'Unknown';

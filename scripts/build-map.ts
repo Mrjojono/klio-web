@@ -12,6 +12,20 @@ import world from 'world-atlas/countries-50m.json';
 type Ring = number[][];
 const round = (n: number) => Math.round(n * 100) / 100;
 
+/**
+ * Contour d'un seul tenant quand il franchit la ligne de changement de date (Russie, Fidji) : sans
+ * cela, le trait traverse toute la carte. Il dépasse alors 180° à l'est plutôt que de repartir à -180°.
+ */
+function unwrap(ring: Ring): Ring {
+	let shift = 0;
+	const joined = ring.map(([x, y], i) => {
+		const step = i ? x! - ring[i - 1]![0]! : 0;
+		if (step > 180) shift -= 360;
+		else if (step < -180) shift += 360;
+		return [x! + shift, y!];
+	});
+	return Math.min(...joined.map((p) => p[0]!)) < -180 ? joined.map(([x, y]) => [x! + 360, y!]) : joined;
+}
 function area(ring: Ring) {
 	let sum = 0;
 	for (let i = 0; i < ring.length - 1; i++) sum += ring[i]![0]! * ring[i + 1]![1]! - ring[i + 1]![0]! * ring[i]![1]!;
@@ -41,7 +55,8 @@ const features = [];
 for (const f of feature(light, light.objects.countries).features) {
 	const { name } = f.properties;
 	if (name === 'Antarctica') continue;
-	const polygons = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
+	const raw = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
+	const polygons = raw.map((p) => p.map(unwrap));
 	if (!polygons.length) continue;
 	const code = name === 'Kosovo' ? 'XK' : f.id ? (countries.numericToAlpha2(String(f.id)) ?? null) : null;
 	const kept = polygons.map((p) => p.map(compact).filter((r) => r.length >= 4)).filter((p) => p.length);

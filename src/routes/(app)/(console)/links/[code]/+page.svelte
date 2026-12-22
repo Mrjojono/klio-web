@@ -55,6 +55,7 @@
 			{#if stats.data}
 				<p class="big">{formatInt(stats.data.summary.clicks)} <span class="muted">{stats.data.summary.clicks === 1 ? 'click' : 'clicks'} · {plural(stats.data.summary.uniqueVisitors, 'visitor')}</span></p>
 				<ClickChart series={stats.data.timeseries} />
+				<a class="more" href="/analytics?days={days}&linkId={l.id}">Explore and filter these clicks</a>
 			{:else if stats.error}
 				<Notice>{stats.error.message}</Notice>
 			{/if}

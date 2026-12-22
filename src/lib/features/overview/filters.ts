@@ -1,21 +1,9 @@
-import { sinceDays } from './api.ts';
+import { RANGES, sinceDays } from './api.ts';
+import type { Overview } from './types.ts';
 
-/** Filtres d'analytics transmis dans l'URL des pages « See all ». */
-export function filtersFrom(params: { get(name: string): string | null }) {
-	const days = Number(params.get('days') ?? 7) || 7;
-	return {
-		days,
-		query: {
-			from: sinceDays(days),
-			includeBots: params.get('includeBots') === 'true' ? 'true' : 'false',
-			folderId: params.get('folderId') || undefined,
-			campaignId: params.get('campaignId') || undefined,
-			linkId: params.get('linkId') || undefined
-		}
-	};
-}
+export type Dimension = keyof Overview['breakdowns'];
 
-export const DIMENSION_LABEL: Record<string, string> = {
+export const DIMENSION_LABEL: Record<Dimension, string> = {
 	country: 'Countries',
 	city: 'Cities',
 	region: 'Regions',
@@ -27,5 +15,108 @@ export const DIMENSION_LABEL: Record<string, string> = {
 	asOrg: 'Networks (ISP / organization)',
 	network: 'Network types',
 	variant: 'A/B variants',
-	utmSource: 'UTM sources'
+	utmSource: 'UTM sources',
+	utmMedium: 'UTM mediums',
+	utmCampaign: 'UTM campaigns'
 };
+
+/** Nom au singulier, pour les filtres actifs. */
+export const FILTER_LABEL: Record<Dimension, string> = {
+	country: 'Country',
+	city: 'City',
+	region: 'Region',
+	refererHost: 'Referrer',
+	device: 'Device',
+	browser: 'Browser',
+	os: 'System',
+	language: 'Language',
+	asOrg: 'Network',
+	network: 'Network type',
+	variant: 'Variant',
+	utmSource: 'UTM source',
+	utmMedium: 'UTM medium',
+	utmCampaign: 'UTM campaign'
+};
+const DIMENSIONS = Object.keys(FILTER_LABEL) as Dimension[];
+
+export type AnalyticsState = {
+	/** Nombre de jours, ou `custom` avec `from` et `to`. */
+	days: string;
+	/** Jours locaux AAAA-MM-JJ, bornes incluses. */
+	from: string;
+	to: string;
+	includeBots: boolean;
+	folderId: string;
+	campaignId: string;
+	linkId: string;
+	dimensions: Partial<Record<Dimension, string>>;
+};
+
+type Params = { get(name: string): string | null };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** L'état des analytics vit dans l'URL : partageable, et le bouton Retour fonctionne. */
+export function parseState(params: Params): AnalyticsState {
+	const day = (name: string) => (DAY.test(params.get(name) ?? '') ? params.get(name)! : '');
+	const [from, to] = [day('from'), day('to')];
+	const custom = Boolean(from && to && from <= to);
+	const days = Number(params.get('days'));
+	const dimensions: AnalyticsState['dimensions'] = {};
+	for (const d of DIMENSIONS) {
+		const value = params.get(d);
+		if (value) dimensions[d] = value;
+	}
+	return {
+		days: custom ? 'custom' : String(Number.isInteger(days) && days > 0 && days <= 3650 ? days : 7),
+		from: custom ? from : '',
+		to: custom ? to : '',
+		includeBots: params.get('includeBots') === 'true',
+		folderId: params.get('folderId') ?? '',
+		campaignId: params.get('campaignId') ?? '',
+		linkId: params.get('linkId') ?? '',
+		dimensions
+	};
+}
+
+/** Paramètres d'URL, sans les valeurs par défaut. */
+export function toSearch(s: AnalyticsState): string {
+	const custom = s.days === 'custom';
+	return new URLSearchParams(
+		Object.entries({
+			days: custom || s.days === '7' ? '' : s.days,
+			from: custom ? s.from : '',
+			to: custom ? s.to : '',
+			includeBots: s.includeBots ? 'true' : '',
+			folderId: s.folderId,
+			campaignId: s.campaignId,
+			linkId: s.linkId,
+			...s.dimensions
+		}).filter((e): e is [string, string] => Boolean(e[1]))
+	).toString();
+}
+
+/** Paramètres de l'API. Une période choisie couvre des jours locaux entiers. */
+export function toQuery(s: AnalyticsState, now = Date.now()) {
+	const midnight = (day: string, plus = 0) => {
+		const [y, m, d] = day.split('-').map(Number);
+		return new Date(y!, m! - 1, d! + plus);
+	};
+	const period =
+		s.days === 'custom'
+			? { from: midnight(s.from).toISOString(), to: new Date(Math.min(midnight(s.to, 1).getTime(), Math.max(now, midnight(s.from).getTime() + 1))).toISOString() }
+			: { from: sinceDays(+s.days, now) };
+	return {
+		...period,
+		includeBots: String(s.includeBots),
+		folderId: s.folderId || undefined,
+		campaignId: s.campaignId || undefined,
+		linkId: s.linkId || undefined,
+		...s.dimensions
+	};
+}
+
+export function periodLabel(s: AnalyticsState): string {
+	if (s.days !== 'custom') return RANGES.find((r) => r.value === s.days)?.label ?? `Last ${s.days} days`;
+	const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+	return s.from === s.to ? fmt(s.from) : `${fmt(s.from)} – ${fmt(s.to)}`;
+}

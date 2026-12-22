@@ -1,4 +1,5 @@
 import { api, unwrap } from '#lib/api/client.ts';
+import { withWorkspace } from '#lib/api/workspace.ts';
 import type { OverviewQuery } from './types.ts';
 
 export const getOverview = (query: Partial<OverviewQuery> = {}) =>
@@ -20,6 +21,16 @@ type Period = { from?: string; to?: string; includeBots?: string; folderId?: str
 /** Répartition complète d'une dimension, par pages (« See all »). */
 export const getBreakdown = (query: Period & { dimension: string; limit?: number; offset?: number }) =>
 	unwrap(api.GET('/api/analytics/breakdown', { params: { query: query as never } }));
+
+/** Lieux des clics, pour la carte. */
+export const getPlaces = (query: Period) => unwrap(api.GET('/api/analytics/places', { params: { query: query as never } }));
+
+/** Même répartition en fichier, avec les mêmes filtres. */
+export function breakdownCsvUrl(query: Record<string, string | undefined>) {
+	const params = new URLSearchParams();
+	for (const [k, v] of Object.entries(query)) if (v) params.set(k, v);
+	return withWorkspace(`/api/analytics/breakdown.csv?${params}`);
+}
 
 /** Liens classés par clics, par pages. */
 export const getTopLinks = (query: Period & { limit?: number; offset?: number }) =>

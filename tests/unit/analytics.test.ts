@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import { filterHref, parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
-import { placeName, radiusFor, toMarkers } from '#lib/features/overview/map/places.ts';
+import { filterHref, isCurrent, parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
+import { liveAt, placeName, radiusFor, toMarkers } from '#lib/features/overview/map/places.ts';
+import { spikesByBucket } from '#lib/features/overview/spikes.ts';
 
 const parse = (search: string) => parseState(new URLSearchParams(search));
 
@@ -24,8 +25,36 @@ describe('analytics filters in the URL', () => {
 		const now = new Date(2026, 0, 12, 9).getTime();
 		expect((toQuery(s, now) as { to: string }).to).toBe(new Date(now).toISOString());
 	});
+	it('knows whether a period reaches now', () => {
+		const now = new Date(2026, 0, 12, 9).getTime();
+		expect(isCurrent(parse('days=30'), now)).toBe(true);
+		expect(isCurrent(parse('from=2026-01-10&to=2026-01-12'), now)).toBe(true);
+		expect(isCurrent(parse('from=2026-01-10&to=2026-01-11'), now)).toBe(false);
+	});
 	it('adds a filter to the current ones', () => expect(filterHref(parse('days=30&country=France'), 'utmSource', 'a&b')).toBe('/analytics?days=30&country=France&utmSource=a%26b'));
 	it('sends filters to the API', () => expect(toQuery(parse('days=1&country=France'), 86_400_000)).toMatchObject({ from: new Date(0).toISOString(), includeBots: 'false', country: 'France', linkId: undefined }));
+});
+
+describe('spike marks', () => {
+	const spike = (startedAt: string, peakClicks: number) => ({ startedAt, peakClicks, link: { code: 'promo' } });
+	const days = ['2026-01-10', '2026-01-11', '2026-01-12'].map((d) => `${d}T00:00:00.000Z`);
+	it('falls in the bar where it started, the first bar if it started before', () => {
+		const marks = spikesByBucket(days, [spike('2026-01-11T23:59:00Z', 100), spike('2026-01-11T00:00:00Z', 500), spike('2026-01-09T10:00:00Z', 200), spike('2026-01-12T08:00:00Z', 1)]);
+		expect([...marks].map(([i, s]) => [i, s.map((x) => x.peakClicks)]).sort()).toEqual([[0, [200]], [1, [500, 100]], [2, [1]]]);
+	});
+	it('accepts an empty chart', () => expect(spikesByBucket([], [spike(days[0]!, 1)]).size).toBe(0));
+});
+
+describe('map outlines', () => {
+	it('never draws a line across the whole map, and centers Russia in Russia', async () => {
+		const { features } = await Bun.file(new URL('../../src/lib/features/overview/map/countries.json', import.meta.url)).json();
+		const jumps = features.flatMap((f: { properties: { code: string }; geometry: { coordinates: number[][][][] } }) =>
+			f.geometry.coordinates.flat().flatMap((ring) => ring.slice(1).filter((p, i) => Math.abs(p[0]! - ring[i]![0]!) > 90).map(() => f.properties.code))
+		);
+		expect(jumps).toEqual([]);
+		const [lat, lng] = features.find((f: { properties: { code: string } }) => f.properties.code === 'RU').properties.center;
+		expect(lat > 55 && lat < 68 && lng > 80 && lng < 110).toBe(true);
+	});
 });
 
 describe('map markers', () => {
@@ -38,6 +67,11 @@ describe('map markers', () => {
 	it('accepts coordinates equal to zero, drops an unknown country', () => {
 		expect(toMarkers([place(1, { latitude: 0, longitude: 0 })], centers)[0]!.at).toEqual([0, 0]);
 		expect(toMarkers([place(1, { countryCode: 'ZZ' })], centers)).toEqual([]);
+	});
+	it('lights a live click at its position, else at the center of its country', () => {
+		expect(liveAt({ position: { latitude: 0, longitude: 1.2 }, click: { countryCode: 'FR' } }, centers)).toEqual([0, 1.2]);
+		expect(liveAt({ position: null, click: { countryCode: 'FR' } }, centers)).toEqual([46.6, 2.5]);
+		expect(liveAt({ position: null, click: { countryCode: null } }, centers)).toBeNull();
 	});
 	it('scales the area, not the radius', () => expect(radiusFor(25, 100)).toBe(14));
 	it('names a place', () => {

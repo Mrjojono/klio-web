@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { formatCompact, formatDelta, formatPercent } from '#lib/utils/format.ts';
+	import type { SpikeMark } from '../spikes.ts';
 	import type { Overview } from '../types.ts';
 	import TrendChart from './TrendChart.svelte';
 
 	/** Chiffres clés : cliquer sur l'un d'eux l'affiche dans le graphique. */
-	let { data }: { data: Overview } = $props();
+	let { data, spikes = [] }: { data: Overview; spikes?: SpikeMark[] } = $props();
 	let metric = $state<'clicks' | 'uniqueVisitors'>('clicks');
 	const METRICS = [
 		{ key: 'clicks', label: 'Clicks' },
@@ -30,7 +31,7 @@
 			<span class="hint">{seen ? formatPercent(bots / seen) : '0%'} of all traffic</span>
 		</div>
 	</div>
-	<div class="body"><TrendChart series={data.timeseries} previous={data.previousTimeseries} interval={data.range.interval} {metric} /></div>
+	<div class="body"><TrendChart series={data.timeseries} previous={data.previousTimeseries} interval={data.range.interval} {metric} {spikes} /></div>
 </section>
 
 <style>

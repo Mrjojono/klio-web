@@ -100,6 +100,62 @@ test('map: own outlines only, tooltip as text, a circle filters the page', async
 	expect(external).toEqual([]);
 });
 
+test('unusual clicks are marked on the chart', async ({ page }) => {
+	await fakeClicks(page);
+	const asked: URLSearchParams[] = [];
+	await page.route((u) => u.pathname === '/api/click-spikes', (r) => {
+		asked.push(new URL(r.request().url()).searchParams);
+		const spike = { id: crypto.randomUUID(), link: { code: 'promo', title: null, targetUrl: 'https://example.com' }, startedAt: '2026-01-17T09:00:00.000Z', lastSeenAt: '2026-01-17T10:00:00.000Z', endedAt: null, peakClicks: 1200, peakBotClicks: 300, usualClicks: 4, topCountry: null, topReferer: null, topNetwork: null, reviewedAt: null };
+		return r.fulfill({ json: { items: [spike], nextCursor: null } });
+	});
+	await page.goto('/analytics');
+	const chart = page.getByRole('application');
+	await expect(chart.locator('.mark')).toHaveCount(1);
+	await expect(page.getByRole('link', { name: 'Unusual clicks' })).toHaveAttribute('href', '/alerts');
+	await chart.focus();
+	await page.keyboard.press('ArrowLeft');
+	await expect(chart).toContainText('/promo: 1,200 clicks in 10 min');
+	await expect(chart).toHaveAttribute('aria-label', /Unusual clicks on \/promo/);
+	await page.screenshot({ path: 'test-results/analytics-spikes.png' });
+	expect(asked[0]!.get('from')).toBeTruthy();
+});
+
+test('live clicks light up on the map, only when asked, with the page filters', async ({ page }) => {
+	await fakeClicks(page);
+	const asked: URLSearchParams[] = [];
+	const click = (id: string, city: string | null, position: object | null) =>
+		`event: click\ndata: ${JSON.stringify({ type: 'click', linkId: 'l', code: 'promo', position, click: { id, country: 'Togo', countryCode: 'TG', city } })}\n\n`;
+	await page.route((u) => u.pathname === '/api/events', (r) => {
+		asked.push(new URL(r.request().url()).searchParams);
+		return r.fulfill({ contentType: 'text/event-stream', body: `retry: 60000\n\n${click('a', null, null)}${click('b', 'Lomé', { latitude: 6.1, longitude: 1.2 })}` });
+	});
+	await page.goto('/analytics?country=Togo');
+	const map = page.getByRole('region', { name: /^Map of clicks/ });
+	await expect(map.locator('path.clicks')).toHaveCount(1);
+	expect(asked).toHaveLength(0);
+	await page.getByRole('checkbox', { name: 'Live clicks' }).click();
+	await expect(map.locator('path.pulse')).toHaveCount(2);
+	await expect(page.getByText('2 new clicks, not yet in the figures. Latest: Lomé, Togo on /promo')).toBeVisible();
+	await map.scrollIntoViewIfNeeded();
+	await page.screenshot({ path: 'test-results/analytics-live.png' });
+	expect(asked[0]!.get('country')).toBe('Togo');
+	expect(asked[0]!.get('includeBots')).toBe('false');
+	await expect(map.locator('path.pulse')).toHaveCount(0, { timeout: 8_000 });
+
+	// Une période passée ne reçoit plus de clics.
+	await page.goto('/analytics?from=2026-01-10&to=2026-01-12');
+	await expect(map).toBeVisible();
+	await expect(page.getByRole('checkbox', { name: 'Live clicks' })).toHaveCount(0);
+});
+
+test('the live stream answers with the page filters on the real server', async ({ page }) => {
+	await page.goto('/analytics?country=Togo');
+	const answer = page.waitForResponse((r) => r.url().includes('/api/events?'));
+	await page.getByRole('checkbox', { name: 'Live clicks' }).click();
+	expect((await answer).status()).toBe(200);
+	await expect(page.getByText('Live: new clicks light up on the map as they happen.')).toBeVisible();
+});
+
 test('conversions: sources that sell, a click filters, every value on its own page', async ({ page }) => {
 	await page.goto('/analytics');
 	await expect(page.getByText('No conversions in this period.')).toBeVisible();

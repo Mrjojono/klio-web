@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { listClickSpikes } from '#lib/features/alerts/api.ts';
 	import { getOverview } from '#lib/features/overview/api.ts';
 	import ActiveFilters from '#lib/features/overview/components/ActiveFilters.svelte';
 	import BreakdownPanel from '#lib/features/overview/components/BreakdownPanel.svelte';
@@ -20,6 +21,11 @@
 
 	const filters = $derived(parseState(page.url.searchParams));
 	const overview = resource(() => getOverview({ ...toQuery(filters), limit: 8 } as never));
+	/** Repères du graphique : les pics des liens affichés. Sans réponse, le graphique reste sans repère. */
+	const spikes = resource(() => {
+		const { from, to, folderId, campaignId, linkId } = toQuery(filters) as Record<string, string | undefined>;
+		return listClickSpikes({ from, to, folderId, campaignId, linkId, limit: 100 });
+	});
 
 	function update(patch: Partial<AnalyticsState>) {
 		const search = toSearch({ ...filters, ...patch });
@@ -66,7 +72,7 @@
 	{@const data = overview.data}
 	<!-- Pendant un rechargement, l'écran garde les chiffres précédents, estompés. -->
 	<div class="results" class:loading={overview.loading} aria-busy={overview.loading}>
-		<TrendCard {data} />
+		<TrendCard {data} spikes={spikes.data?.items} />
 		{#if data.summary.uniqueVisitorsEstimated}
 			<p class="note muted">
 				Long period: figures come from daily totals, updated every few minutes. Unique visitors are estimated, usually within about 2%.

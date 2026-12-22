@@ -1388,6 +1388,13 @@ export interface paths {
                                         target: string;
                                     };
                                 };
+                                https: {
+                                    /** @description true: Klio registers the domain with its host, which issues the certificate */
+                                    managed: boolean;
+                                    /** @enum {string|null} */
+                                    status: "attached" | "pending" | "error" | null;
+                                    error: string | null;
+                                };
                             }[];
                         };
                     };
@@ -1440,6 +1447,13 @@ export interface paths {
                                     name: string;
                                     target: string;
                                 };
+                            };
+                            https: {
+                                /** @description true: Klio registers the domain with its host, which issues the certificate */
+                                managed: boolean;
+                                /** @enum {string|null} */
+                                status: "attached" | "pending" | "error" | null;
+                                error: string | null;
                             };
                         };
                     };
@@ -1500,6 +1514,13 @@ export interface paths {
                                     name: string;
                                     target: string;
                                 };
+                            };
+                            https: {
+                                /** @description true: Klio registers the domain with its host, which issues the certificate */
+                                managed: boolean;
+                                /** @enum {string|null} */
+                                status: "attached" | "pending" | "error" | null;
+                                error: string | null;
                             };
                         };
                     };
@@ -1592,6 +1613,13 @@ export interface paths {
                                     target: string;
                                 };
                             };
+                            https: {
+                                /** @description true: Klio registers the domain with its host, which issues the certificate */
+                                managed: boolean;
+                                /** @enum {string|null} */
+                                status: "attached" | "pending" | "error" | null;
+                                error: string | null;
+                            };
                         };
                     };
                 };
@@ -1615,6 +1643,10 @@ export interface paths {
                     status?: "ACTIVE" | "EXPIRED" | "DISABLED" | "BLOCKED";
                     tag?: string;
                     q?: string;
+                    /** @description Folder id, or none: unfiled links */
+                    folderId?: string | "none";
+                    /** @description Marketing campaign id */
+                    campaignId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1634,6 +1666,7 @@ export interface paths {
                                 code: string;
                                 shortUrl: string;
                                 domain: string | null;
+                                folderId: string | null;
                                 qrUrl: string;
                                 targetUrl: string;
                                 title: string | null;
@@ -1740,6 +1773,11 @@ export interface paths {
                         securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                         /** @description Verified custom domain of the workspace, e.g. go.example.com */
                         domain?: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Folder of this workspace; null: unfiled
+                         */
+                        folderId?: string | null;
                         /** Format: date-time */
                         expiresAt?: string;
                         maxClicks?: number;
@@ -1762,6 +1800,7 @@ export interface paths {
                             code: string;
                             shortUrl: string;
                             domain: string | null;
+                            folderId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -1881,6 +1920,11 @@ export interface paths {
                             securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                             /** @description Verified custom domain of the workspace, e.g. go.example.com */
                             domain?: string | null;
+                            /**
+                             * Format: uuid
+                             * @description Folder of this workspace; null: unfiled
+                             */
+                            folderId?: string | null;
                             /** Format: date-time */
                             expiresAt?: string;
                             maxClicks?: number;
@@ -1908,6 +1952,7 @@ export interface paths {
                                     code: string;
                                     shortUrl: string;
                                     domain: string | null;
+                                    folderId: string | null;
                                     qrUrl: string;
                                     targetUrl: string;
                                     title: string | null;
@@ -2000,6 +2045,7 @@ export interface paths {
                             code: string;
                             shortUrl: string;
                             domain: string | null;
+                            folderId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -2122,6 +2168,11 @@ export interface paths {
                         securityMode?: "OFF" | "MONITOR" | "PROTECT" | "STRICT" | null;
                         /** @description Verified custom domain; null: Klio's own host */
                         domain?: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Folder of this workspace; null: unfiled
+                         */
+                        folderId?: string | null;
                         /** Format: date-time */
                         expiresAt?: string | null;
                         maxClicks?: number | null;
@@ -2142,6 +2193,7 @@ export interface paths {
                             code: string;
                             shortUrl: string;
                             domain: string | null;
+                            folderId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -2194,22 +2246,311 @@ export interface paths {
         };
         trace?: never;
     };
-    "/api/overview": {
+    "/api/links/export.csv": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** All links: totals, time series, top links, breakdowns (default: last 7 days) */
+        /** Export links as CSV (same filters as the list), with their click counts */
         get: {
             parameters: {
                 query?: {
+                    status?: "ACTIVE" | "EXPIRED" | "DISABLED" | "BLOCKED";
+                    tag?: string;
+                    q?: string;
+                    /** @description Folder id, or none: unfiled links */
+                    folderId?: string | "none";
+                    /** @description Marketing campaign id */
+                    campaignId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Folders with their link counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                linkCount?: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a folder */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            linkCount?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/folders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a folder (its links become unfiled) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename a folder */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            linkCount?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/marketing-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marketing campaigns (cursor pagination) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                description: string | null;
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                                linkCount?: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a marketing campaign */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        description?: string | null;
+                        /** Format: date-time */
+                        startsAt?: string | null;
+                        /** Format: date-time */
+                        endsAt?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            linkCount?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing-campaigns/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare 2 to 5 campaigns over the same period */
+        get: {
+            parameters: {
+                query: {
                     from?: string;
                     to?: string;
-                    interval?: "hour" | "day";
+                    interval?: "hour" | "day" | "week" | "month";
                     includeBots?: string;
-                    limit?: number;
+                    /** @description 2 to 5 campaign ids, comma-separated */
+                    ids: string;
                 };
                 header?: never;
                 path?: never;
@@ -2231,11 +2572,441 @@ export interface paths {
                                 to: string;
                                 includeBots: boolean;
                                 /** @enum {string} */
-                                interval: "hour" | "day";
+                                interval: "hour" | "day" | "week" | "month";
+                            };
+                            items: {
+                                campaign: {
+                                    id: string;
+                                    name: string;
+                                    description: string | null;
+                                    /** Format: date-time */
+                                    startsAt: string | null;
+                                    /** Format: date-time */
+                                    endsAt: string | null;
+                                    linkCount?: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                };
+                                summary: {
+                                    clicks: number;
+                                    uniqueVisitors: number;
+                                    uniqueVisitorsEstimated: boolean;
+                                    botClicks: number;
+                                    /** Format: date-time */
+                                    firstClickAt: string | null;
+                                    /** Format: date-time */
+                                    lastClickAt: string | null;
+                                };
+                                timeseries: {
+                                    /** Format: date-time */
+                                    bucket: string;
+                                    clicks: number;
+                                    uniqueVisitors: number;
+                                }[];
+                                conversions: {
+                                    totals: {
+                                        type: string;
+                                        count: number;
+                                        currency: string | null;
+                                        amount: number;
+                                    }[];
+                                    leads: number;
+                                    sales: number;
+                                    leadRate: number;
+                                    saleRate: number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing-campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            linkCount?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a campaign (its links are kept) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update a campaign */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        description?: string | null;
+                        /** Format: date-time */
+                        startsAt?: string | null;
+                        /** Format: date-time */
+                        endsAt?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            linkCount?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/marketing-campaigns/{id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add or remove links (ids or short codes) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Link ids or short codes */
+                        add?: string[];
+                        remove?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            startsAt: string | null;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            linkCount?: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/marketing-campaigns/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaign results: totals, time series, conversions, links ranked by clicks */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    interval?: "hour" | "day" | "week" | "month";
+                    includeBots?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            campaign: {
+                                id: string;
+                                name: string;
+                                description: string | null;
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                                linkCount?: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            range: {
+                                /** Format: date-time */
+                                from: string;
+                                /** Format: date-time */
+                                to: string;
+                                includeBots: boolean;
+                                /** @enum {string} */
+                                interval: "hour" | "day" | "week" | "month";
                             };
                             summary: {
                                 clicks: number;
                                 uniqueVisitors: number;
+                                uniqueVisitorsEstimated: boolean;
+                                botClicks: number;
+                                /** Format: date-time */
+                                firstClickAt: string | null;
+                                /** Format: date-time */
+                                lastClickAt: string | null;
+                            };
+                            timeseries: {
+                                /** Format: date-time */
+                                bucket: string;
+                                clicks: number;
+                                uniqueVisitors: number;
+                            }[];
+                            conversions: {
+                                totals: {
+                                    type: string;
+                                    count: number;
+                                    currency: string | null;
+                                    amount: number;
+                                }[];
+                                leads: number;
+                                sales: number;
+                                leadRate: number;
+                                saleRate: number;
+                            };
+                            links: {
+                                linkId: string;
+                                code: string;
+                                targetUrl: string;
+                                clicks: number;
+                                uniqueVisitors: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/links/{ref}/marketing-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaigns a link belongs to */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description id (UUID) or short code */
+                    ref: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                description: string | null;
+                                /** Format: date-time */
+                                startsAt: string | null;
+                                /** Format: date-time */
+                                endsAt: string | null;
+                                linkCount?: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All links: totals, time series, top links, breakdowns (default: last 7 days) */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    interval?: "hour" | "day" | "week" | "month";
+                    includeBots?: string;
+                    limit?: number;
+                    folderId?: string;
+                    campaignId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            range: {
+                                /** Format: date-time */
+                                from: string;
+                                /** Format: date-time */
+                                to: string;
+                                includeBots: boolean;
+                                /** @enum {string} */
+                                interval: "hour" | "day" | "week" | "month";
+                            };
+                            summary: {
+                                clicks: number;
+                                uniqueVisitors: number;
+                                uniqueVisitorsEstimated: boolean;
                                 botClicks: number;
                                 /** Format: date-time */
                                 firstClickAt: string | null;
@@ -2246,6 +3017,8 @@ export interface paths {
                                 clicks: number;
                                 uniqueVisitors: number;
                             };
+                            /** @enum {string} */
+                            source: "events" | "daily";
                             timeseries: {
                                 /** Format: date-time */
                                 bucket: string;
@@ -2313,6 +3086,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analytics/breakdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every value of one dimension, page by page (default: last 7 days) */
+        get: {
+            parameters: {
+                query: {
+                    from?: string;
+                    to?: string;
+                    includeBots?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource";
+                    linkId?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource";
+                            items: {
+                                value: string;
+                                clicks: number;
+                            }[];
+                            hasMore: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/top-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Links ranked by clicks, page by page (default: last 7 days) */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    includeBots?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                linkId: string;
+                                code: string;
+                                targetUrl: string;
+                                clicks: number;
+                                uniqueVisitors: number;
+                            }[];
+                            hasMore: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/links/{ref}/stats": {
         parameters: {
             query?: never;
@@ -2326,7 +3206,7 @@ export interface paths {
                 query?: {
                     from?: string;
                     to?: string;
-                    interval?: "hour" | "day";
+                    interval?: "hour" | "day" | "week" | "month";
                     includeBots?: string;
                     limit?: number;
                 };
@@ -2364,11 +3244,12 @@ export interface paths {
                                 to: string;
                                 includeBots: boolean;
                                 /** @enum {string} */
-                                interval: "hour" | "day";
+                                interval: "hour" | "day" | "week" | "month";
                             };
                             summary: {
                                 clicks: number;
                                 uniqueVisitors: number;
+                                uniqueVisitorsEstimated: boolean;
                                 botClicks: number;
                                 /** Format: date-time */
                                 firstClickAt: string | null;
@@ -2782,6 +3663,7 @@ export interface paths {
                             code: string;
                             shortUrl: string;
                             domain: string | null;
+                            folderId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -3348,7 +4230,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed";
+                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "link.created" | "link.updated" | "link.deleted" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed";
                     /** @description id of the link, scan, report… */
                     subjectId?: string;
                 };
@@ -4183,6 +5065,7 @@ export interface paths {
                                 code: string;
                                 shortUrl: string;
                                 domain: string | null;
+                                folderId: string | null;
                                 qrUrl: string;
                                 targetUrl: string;
                                 title: string | null;

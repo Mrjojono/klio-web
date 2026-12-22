@@ -16,6 +16,7 @@ export const NAV: NavGroup[] = [
 		label: 'Manage',
 		items: [
 			{ href: '/links', label: 'Links', icon: 'link' },
+			{ href: '/marketing', label: 'Marketing campaigns', icon: 'chart' },
 			{ href: '/campaigns', label: 'Awareness campaigns', icon: 'mail' },
 			{ href: '/webhooks', label: 'Webhooks', icon: 'webhook' }
 		]

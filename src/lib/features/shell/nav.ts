@@ -16,6 +16,7 @@ export const NAV: NavGroup[] = [
 		label: 'Manage',
 		items: [
 			{ href: '/links', label: 'Links', icon: 'link' },
+			{ href: '/marketing', label: 'Marketing campaigns', icon: 'chart' },
 			{ href: '/campaigns', label: 'Awareness campaigns', icon: 'mail' },
 			{ href: '/webhooks', label: 'Webhooks', icon: 'webhook' }
 		]
@@ -24,6 +25,7 @@ export const NAV: NavGroup[] = [
 		label: 'Protection',
 		items: [
 			{ href: '/security/policy', label: 'Protection policy', icon: 'shield' },
+			{ href: '/security/detection', label: 'Detection rules', icon: 'flag' },
 			{ href: '/security/check', label: 'Link checker', icon: 'search' },
 			{ href: '/security/events', label: 'Click decisions', icon: 'log' },
 			{ href: '/security/reports', label: 'Abuse reports', icon: 'flag' },

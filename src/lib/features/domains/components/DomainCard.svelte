@@ -74,7 +74,23 @@
 			</tbody>
 		</table>
 	</div>
-	<p class="muted small">The TXT record proves you own the domain. The CNAME sends visitors to Klio; your proxy must also serve HTTPS for it.</p>
+	{#if domain.https.managed}
+		<p class="https small" class:warn={domain.https.status === 'error'}>
+			{#if !domain.verified}
+				HTTPS: set up automatically once the domain is verified.
+			{:else if domain.https.status === 'attached'}
+				<Icon name="check" size={12} /> HTTPS active: the certificate is issued and renewed automatically.
+			{:else if domain.https.status === 'pending'}
+				HTTPS pending: the certificate is issued once the CNAME record points to {domain.dns.cname.target}. Click “Check again” in a few minutes.
+			{:else if domain.https.status === 'error'}
+				HTTPS not set up: {domain.https.error ?? 'unknown error'}. Click “Check again” to retry.
+			{:else}
+				HTTPS: click “Check again” to set it up.
+			{/if}
+		</p>
+	{:else}
+		<p class="muted small">The TXT record proves you own the domain. The CNAME sends visitors to Klio; your proxy must also serve HTTPS for it.</p>
+	{/if}
 
 	{#if editable}
 		<div class="row">
@@ -94,6 +110,8 @@
 	h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
 	p { margin: 0; font-size: 13px; }
 	.small { margin-top: 8px; font-size: 12px; }
+	.https { color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+	.https.warn { color: var(--red); }
 	.scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 	table { width: 100%; border-collapse: collapse; font-size: 13px; }
 	th { text-align: left; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); }

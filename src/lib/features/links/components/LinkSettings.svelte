@@ -12,6 +12,7 @@
 	import { action } from '#lib/utils/action.svelte.ts';
 	import { fromLocalInput, toLocalInput } from '#lib/utils/format.ts';
 	import { updateLink } from '../api.ts';
+	import { listFolders } from '../groups.ts';
 	import type { Link, UpdateLinkInput } from '../types.ts';
 
 	let { link, onsaved }: { link: Link; onsaved: (link: Link) => void } = $props();
@@ -32,6 +33,10 @@
 		...[...new Set([...(domains.data ?? []), ...(link.domain ? [link.domain] : [])])].map((d) => ({ value: d, label: d }))
 	]);
 
+	const folders = resource(listFolders);
+	const NO_FOLDER = '';
+	const folderOptions = $derived([{ value: NO_FOLDER, label: 'No folder' }, ...(folders.data ?? []).map((f) => ({ value: f.id, label: f.name }))]);
+
 	let form = $state(initial());
 	let saved = $state(false);
 	$effect(() => {
@@ -49,7 +54,8 @@
 			publicStats: link.publicStats,
 			trackConversions: link.trackConversions,
 			securityMode: (link.securityMode ?? INHERIT) as string,
-			domain: link.domain ?? KLIO
+			domain: link.domain ?? KLIO,
+			folderId: link.folderId ?? NO_FOLDER
 		};
 	}
 
@@ -62,6 +68,7 @@
 			publicStats: form.publicStats,
 			trackConversions: form.trackConversions,
 			...(form.domain !== (link.domain ?? KLIO) ? { domain: form.domain || null } : {}),
+			...(form.folderId !== (link.folderId ?? NO_FOLDER) ? { folderId: form.folderId || null } : {}),
 			...(canProtect && form.securityMode !== (link.securityMode ?? INHERIT)
 				? { securityMode: form.securityMode === INHERIT ? null : (form.securityMode as NonNullable<Link['securityMode']>) }
 				: {}),
@@ -96,6 +103,12 @@
 		{/if}
 		<TextField label="Expires" type="datetime-local" hint="Empty: never expires." bind:value={form.expiresAt} />
 		<TextField label="Max clicks" type="number" min="1" hint="Human clicks only. Empty: no limit." bind:value={form.maxClicks} />
+		{#if (folders.data?.length ?? 0) > 0}
+			<div>
+				<Select label="Folder" full options={folderOptions} bind:value={form.folderId} />
+				<p class="hint"><a href="/links/folders">Manage folders</a></p>
+			</div>
+		{/if}
 		{#if domainOptions.length > 1}
 			<div>
 				<Select label="Domain" full options={domainOptions} bind:value={form.domain} />

@@ -9,7 +9,7 @@
 		<h1>{title}</h1>
 		{#if subtitle}<p>{subtitle}</p>{/if}
 	</div>
-	{@render actions?.()}
+	{#if actions}<div class="actions">{@render actions()}</div>{/if}
 </header>
 
 <style>
@@ -23,4 +23,5 @@
 		letter-spacing: -0.01em;
 	}
 	p { margin: 8px 0 0; font-size: 16px; color: var(--muted); }
+	.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 </style>

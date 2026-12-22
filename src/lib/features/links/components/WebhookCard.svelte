@@ -77,7 +77,7 @@
 {:else}
 	<form onsubmit={submit}>
 		<TextField label="Endpoint URL" type="url" required placeholder="https://example.com/hooks/klio" bind:value={url} />
-		<p class="muted">Klio sends click.created, link.blocked and conversion.created events, signed with a secret.</p>
+		<p class="muted">Klio sends click.created, link.blocked, link.click_spike and conversion.created events, signed with a secret.</p>
 		<div><Button type="submit" loading={save.pending}>Add webhook</Button></div>
 	</form>
 {/if}

@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+
+test('click alert settings are saved', async ({ page }) => {
+	await page.goto('/alerts');
+	await expect(page.getByText('Nothing to review')).toBeVisible();
+	await page.getByLabel('Minimum clicks in 10 minutes').fill('250');
+	await page.getByRole('button', { name: 'Save alerts' }).click();
+	await expect(page.getByText('Saved.')).toBeVisible();
+	await page.reload();
+	await expect(page.getByLabel('Minimum clicks in 10 minutes')).toHaveValue('250');
+	await expect(page.getByLabel('Times the usual traffic')).toHaveValue('10');
+});
+
+/** La détection est testée dans le backend : ici, seulement l'affichage et la revue. */
+test('a spike shows on the dashboard, then is reviewed', async ({ page }) => {
+	const id = crypto.randomUUID();
+	let reviewedAt: string | null = null;
+	const spike = () => ({
+		id, reviewedAt, link: { code: 'promo', title: 'Winter promo', targetUrl: 'https://example.com' },
+		startedAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), endedAt: null,
+		peakClicks: 1200, peakBotClicks: 300, usualClicks: 4.2, topCountry: 'France', topReferer: 'news.example', topNetwork: null
+	});
+	await page.route((u) => u.pathname === '/api/click-spikes', (r) => r.fulfill({ json: { items: reviewedAt ? [] : [spike()], nextCursor: null } }));
+	await page.route(`**/api/click-spikes/${id}/review`, (r) => {
+		reviewedAt = new Date().toISOString();
+		return r.fulfill({ json: spike() });
+	});
+
+	await page.goto('/dashboard');
+	await expect(page.getByText('Unusual clicks on /promo')).toBeVisible();
+	await page.getByRole('link', { name: 'Review click alerts' }).click();
+	const row = page.getByRole('row').filter({ hasText: '/promo' });
+	await expect(row).toContainText('1,200 clicks');
+	await expect(row).toContainText('25%');
+	await expect(row).toContainText('France · news.example');
+	await page.screenshot({ path: 'test-results/alerts.png', fullPage: true });
+	await row.getByRole('button', { name: 'Mark as reviewed' }).click();
+	await expect(page.getByText('Nothing to review')).toBeVisible();
+});

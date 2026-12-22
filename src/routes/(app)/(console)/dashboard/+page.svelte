@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { session } from '#lib/features/auth/session.svelte.ts';
+	import SpikesNotice from '#lib/features/alerts/components/SpikesNotice.svelte';
 	import { getOverview } from '#lib/features/overview/api.ts';
 	import KpiRow from '#lib/features/overview/components/KpiRow.svelte';
 	import TopLinks from '#lib/features/overview/components/TopLinks.svelte';
@@ -22,6 +23,7 @@
 	{#snippet actions()}{#if session.canEdit}<Button href="/"><Icon name="plus" size={15} /> Create link</Button>{/if}{/snippet}
 </PageHeader>
 
+<SpikesNotice />
 {#if overview.error}
 	<Notice title="Could not load the dashboard">{overview.error.message}</Notice>
 {:else if overview.data}

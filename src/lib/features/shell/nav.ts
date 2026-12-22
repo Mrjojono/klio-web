@@ -9,7 +9,8 @@ export const NAV: NavGroup[] = [
 		label: 'Overview',
 		items: [
 			{ href: '/dashboard', label: 'Dashboard', icon: 'home' },
-			{ href: '/analytics', label: 'Analytics', icon: 'chart' }
+			{ href: '/analytics', label: 'Analytics', icon: 'chart' },
+			{ href: '/alerts', label: 'Click alerts', icon: 'bell' }
 		]
 	},
 	{

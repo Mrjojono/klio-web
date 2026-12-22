@@ -3013,6 +3013,204 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/click-spikes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unusual click activity, newest first (cursor pagination) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                    status?: "open" | "reviewed";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                link: {
+                                    code: string;
+                                    title: string | null;
+                                    targetUrl: string;
+                                };
+                                /** Format: date-time */
+                                startedAt: string;
+                                /** Format: date-time */
+                                lastSeenAt: string;
+                                /** Format: date-time */
+                                endedAt: string | null;
+                                peakClicks: number;
+                                peakBotClicks: number;
+                                usualClicks: number;
+                                topCountry: string | null;
+                                topReferer: string | null;
+                                topNetwork: string | null;
+                                /** Format: date-time */
+                                reviewedAt: string | null;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/click-spikes/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a click spike as reviewed */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            link: {
+                                code: string;
+                                title: string | null;
+                                targetUrl: string;
+                            };
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** Format: date-time */
+                            lastSeenAt: string;
+                            /** Format: date-time */
+                            endedAt: string | null;
+                            peakClicks: number;
+                            peakBotClicks: number;
+                            usualClicks: number;
+                            topCountry: string | null;
+                            topReferer: string | null;
+                            topNetwork: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/click-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When this workspace is alerted about unusual clicks */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            factor: number;
+                            minClicks: number;
+                            emailAdmins: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        /** Set the click alerts of this workspace */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                        factor: number;
+                        minClicks: number;
+                        emailAdmins: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            factor: number;
+                            minClicks: number;
+                            emailAdmins: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/overview": {
         parameters: {
             query?: never;
@@ -4281,7 +4479,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "link.created" | "link.updated" | "link.deleted" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed";
+                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "link.created" | "link.updated" | "link.deleted" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed" | "alerts.changed";
                     /** @description id of the link, scan, report… */
                     subjectId?: string;
                 };

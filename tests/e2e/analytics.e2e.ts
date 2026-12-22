@@ -100,6 +100,37 @@ test('map: own outlines only, tooltip as text, a circle filters the page', async
 	expect(external).toEqual([]);
 });
 
+test('conversions: sources that sell, a click filters, every value on its own page', async ({ page }) => {
+	await page.goto('/analytics');
+	await expect(page.getByText('No conversions in this period.')).toBeVisible();
+
+	const none = { leads: 0, sales: 0, custom: 0, revenue: [] };
+	const items = [
+		{ value: 'news.example', clicks: 60, leads: 4, sales: 3, custom: 0, revenue: [{ currency: 'EUR', amount: 14970 }, { currency: 'USD', amount: 500 }] },
+		{ ...none, value: 'unknown', clicks: 1, sales: 2 }
+	];
+	await page.route((u) => u.pathname === '/api/analytics/conversions', (route) => {
+		const dimension = new URL(route.request().url()).searchParams.get('dimension');
+		return route.fulfill({ json: { dimension, totals: { leads: 4, sales: 5, custom: 0, revenue: items[0]!.revenue }, items, hasMore: false } });
+	});
+	await fakeClicks(page);
+	await page.reload();
+	const news = page.getByRole('row').filter({ hasText: 'news.example' });
+	await expect(news).toContainText('5.0%');
+	await expect(news).toContainText('€149.70 · $5.00');
+	// Plus de ventes que de clics dans la période : pas de taux trompeur.
+	await expect(page.getByRole('row').filter({ hasText: 'Unknown' })).toContainText('—');
+	await page.screenshot({ path: 'test-results/analytics-conversions.png', fullPage: true });
+
+	await page.getByRole('group', { name: 'Conversions by' }).getByRole('button', { name: 'Campaign' }).click();
+	const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Conversions' }) });
+	await expect(card.getByRole('link', { name: 'See all' })).toHaveAttribute('href', /conversions\/utmCampaign/);
+	await card.getByRole('link', { name: 'See all' }).click();
+	await expect(page.getByRole('heading', { name: 'Conversions · UTM campaigns' })).toBeVisible();
+	await page.getByRole('link', { name: 'news.example' }).click();
+	await expect(page).toHaveURL(/\/analytics\?utmCampaign=news.example/);
+});
+
 test('chart: metric switch, tooltip by mouse and keyboard', async ({ page }) => {
 	await fakeClicks(page);
 	await page.goto('/analytics');

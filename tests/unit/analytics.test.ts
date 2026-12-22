@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
+import { filterHref, parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
 import { placeName, radiusFor, toMarkers } from '#lib/features/overview/map/places.ts';
 
 const parse = (search: string) => parseState(new URLSearchParams(search));
@@ -24,6 +24,7 @@ describe('analytics filters in the URL', () => {
 		const now = new Date(2026, 0, 12, 9).getTime();
 		expect((toQuery(s, now) as { to: string }).to).toBe(new Date(now).toISOString());
 	});
+	it('adds a filter to the current ones', () => expect(filterHref(parse('days=30&country=France'), 'utmSource', 'a&b')).toBe('/analytics?days=30&country=France&utmSource=a%26b'));
 	it('sends filters to the API', () => expect(toQuery(parse('days=1&country=France'), 86_400_000)).toMatchObject({ from: new Date(0).toISOString(), includeBots: 'false', country: 'France', linkId: undefined }));
 });
 

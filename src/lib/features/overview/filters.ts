@@ -95,6 +95,10 @@ export function toSearch(s: AnalyticsState): string {
 	).toString();
 }
 
+/** Page Analytics avec un filtre de plus. */
+export const filterHref = (s: AnalyticsState, dimension: Dimension, value: string) =>
+	`/analytics?${toSearch({ ...s, dimensions: { ...s.dimensions, [dimension]: value } })}`;
+
 /** Paramètres de l'API. Une période choisie couvre des jours locaux entiers. */
 export function toQuery(s: AnalyticsState, now = Date.now()) {
 	const midnight = (day: string, plus = 0) => {

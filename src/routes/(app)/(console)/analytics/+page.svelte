@@ -4,6 +4,7 @@
 	import { getOverview } from '#lib/features/overview/api.ts';
 	import ActiveFilters from '#lib/features/overview/components/ActiveFilters.svelte';
 	import BreakdownPanel from '#lib/features/overview/components/BreakdownPanel.svelte';
+	import ConversionsCard from '#lib/features/overview/components/ConversionsCard.svelte';
 	import MapCard from '#lib/features/overview/components/MapCard.svelte';
 	import PeriodFilter from '#lib/features/overview/components/PeriodFilter.svelte';
 	import ScopeFilter from '#lib/features/overview/components/ScopeFilter.svelte';
@@ -77,6 +78,7 @@
 				<BreakdownPanel title={p.title} tabs={p.tabs} {data} {filters} onfilter={toggle} />
 			{/each}
 		</div>
+		<ConversionsCard {filters} />
 		<Card title="Top links · {periodLabel(filters)}" padded={false}>
 			{#snippet actions()}<a class="all" href="/analytics/links?{toSearch(filters)}">See all</a>{/snippet}
 			<TopLinks links={data.topLinks} onfilter={filters.linkId ? undefined : (l) => update({ linkId: l.linkId })} />

@@ -3504,6 +3504,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analytics/conversions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which sources bring leads and sales: conversions by dimension of the click, page by page */
+        get: {
+            parameters: {
+                query: {
+                    from?: string;
+                    to?: string;
+                    includeBots?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    linkId?: string;
+                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                            totals: {
+                                leads: number;
+                                sales: number;
+                                custom: number;
+                                revenue: {
+                                    currency: string | null;
+                                    /** @description In minor units (cents) */
+                                    amount: number;
+                                }[];
+                            };
+                            items: {
+                                leads: number;
+                                sales: number;
+                                custom: number;
+                                revenue: {
+                                    currency: string | null;
+                                    /** @description In minor units (cents) */
+                                    amount: number;
+                                }[];
+                                value: string;
+                                clicks: number;
+                            }[];
+                            hasMore: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analytics/places": {
         parameters: {
             query?: never;

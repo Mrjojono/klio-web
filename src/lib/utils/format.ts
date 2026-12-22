@@ -48,9 +48,9 @@ export function formatDelta(current: number, previous: number): string | null {
 	return `${pct >= 0 ? '+' : ''}${pct.toFixed(Math.abs(pct) < 10 ? 1 : 0)}%`;
 }
 
-/** Montant en unités mineures (centimes) → « €12.50 ». */
+/** Montant en unités mineures (centimes) → « €12.50 » ; « 12.50 » si la devise n'a pas été donnée. */
 export const formatMoney = (minor: number, currency: string | null) =>
-	new Intl.NumberFormat('en', { style: 'currency', currency: currency ?? 'EUR' }).format(minor / 100);
+	new Intl.NumberFormat('en', currency ? { style: 'currency', currency } : { minimumFractionDigits: 2 }).format(minor / 100);
 
 /** Valeur pour <input type="datetime-local"> (heure locale), et l'inverse. */
 export const toLocalInput = (iso: string | null | undefined) => {

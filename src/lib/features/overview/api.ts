@@ -22,6 +22,10 @@ type Period = { from?: string; to?: string; includeBots?: string; folderId?: str
 export const getBreakdown = (query: Period & { dimension: string; limit?: number; offset?: number }) =>
 	unwrap(api.GET('/api/analytics/breakdown', { params: { query: query as never } }));
 
+/** Conversions selon l'origine du clic, par pages. */
+export const getConversionsBy = (query: Period & { dimension: string; limit?: number; offset?: number }) =>
+	unwrap(api.GET('/api/analytics/conversions', { params: { query: query as never } }));
+
 /** Lieux des clics, pour la carte. */
 export const getPlaces = (query: Period) => unwrap(api.GET('/api/analytics/places', { params: { query: query as never } }));
 

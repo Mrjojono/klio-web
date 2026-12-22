@@ -29,6 +29,21 @@ Lancer aussi les workers du backend (`bun run dev:all` dans `klio`) : sans eux, 
 | `bun run api:types` | Régénère `src/lib/api/schema.d.ts` depuis l'OpenAPI du backend (`/docs/json`) |
 | `bun run check` | Vérification des types (TypeScript + Svelte) |
 | `bun run build` | Site statique dans `build/` (`200.html` sert toutes les routes) |
+| `bun run test` | Tests unitaires des fonctions pures (`tests/unit`) |
+| `bun run test:e2e` | Parcours navigateur (`tests/e2e`), après `bun run build` |
+
+## Tests
+
+Les parcours navigateur (Playwright) pilotent la console construite contre un vrai backend, lancé depuis `../klio` (ou `KLIO_DIR`). Ils demandent une base PostgreSQL et un Redis réservés aux tests :
+
+```bash
+createdb klio_e2e
+bunx playwright install chromium-headless-shell
+bun run build
+E2E_DATABASE_URL=postgresql://127.0.0.1:5432/klio_e2e bun run test:e2e   # E2E_REDIS_URL si Redis n'est pas sur 6379
+```
+
+La CI les lance sur chaque pull request, contre la branche `main` du backend. Une page qui dépend d'une nouvelle route se fusionne donc après le backend.
 
 ## Structure
 

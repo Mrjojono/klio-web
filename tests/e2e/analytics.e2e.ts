@@ -8,7 +8,17 @@ const CLICKS = [
 ] as Record<string, string>[];
 const DIMENSIONS = ['country', 'city', 'region', 'browser', 'os', 'device', 'refererHost', 'variant', 'language', 'asOrg', 'network', 'utmSource', 'utmMedium', 'utmCampaign'];
 
+const PLACES: Record<string, object> = {
+	France: { countryCode: 'FR', country: 'France', city: null, latitude: null, longitude: null },
+	Togo: { countryCode: 'TG', country: 'Togo', city: '<b>Lomé</b>', latitude: 6.1, longitude: 1.2 }
+};
+
 async function fakeClicks(page: Page) {
+	await page.route((u) => u.pathname === '/api/analytics/places', (route) => {
+		const only = new URL(route.request().url()).searchParams.get('country');
+		const places = Object.entries(PLACES).filter(([c]) => !only || c === only).map(([c, p]) => ({ ...p, clicks: CLICKS.filter((k) => k.country === c).length }));
+		return route.fulfill({ json: { places, located: places.reduce((n, p) => n + p.clicks, 0), unlocated: 3, hasMore: false } });
+	});
 	await page.route((u) => u.pathname === '/api/overview', (route) => {
 		const q = new URL(route.request().url()).searchParams;
 		const kept = CLICKS.filter((c) => DIMENSIONS.every((d) => !q.get(d) || (c[d] ?? 'unknown') === q.get(d)));
@@ -67,6 +77,29 @@ test('clicking rows filters the whole page, and the address keeps the filters', 
 	await expect(clicks).toContainText('75');
 });
 
+test('map: own outlines only, tooltip as text, a circle filters the page', async ({ page }) => {
+	const external: string[] = [];
+	page.on('request', (r) => { if (!['127.0.0.1', ''].includes(new URL(r.url()).hostname)) external.push(r.url()); });
+	await fakeClicks(page);
+	await page.goto('/analytics');
+	const map = page.getByRole('region', { name: /^Map of clicks/ });
+	await expect(map.locator('path.country')).toHaveCount(240);
+	await expect(map.locator('path.clicks')).toHaveCount(2);
+	await expect(map.locator('path.country-only')).toHaveCount(1);
+	await expect(page.getByText('3 clicks have no known location.')).toBeVisible();
+	const lome = map.locator('path.clicks:not(.country-only)');
+	await lome.hover();
+	await expect(map.getByRole('tooltip')).toContainText('<b>Lomé</b>, Togo');
+	await expect(map.getByRole('tooltip')).toContainText('15 clicks');
+	await map.scrollIntoViewIfNeeded();
+	await page.screenshot({ path: 'test-results/analytics-map.png', fullPage: true });
+	await lome.click();
+	await expect(page).toHaveURL(/country=Togo/);
+	await expect(page).toHaveURL(/city=/);
+	await expect(map.locator('path.clicks')).toHaveCount(1);
+	expect(external).toEqual([]);
+});
+
 test('chart: metric switch, tooltip by mouse and keyboard', async ({ page }) => {
 	await fakeClicks(page);
 	await page.goto('/analytics');
@@ -102,6 +135,7 @@ test('phone width: nothing overflows', async ({ page }) => {
 	await fakeClicks(page);
 	await page.goto('/analytics?country=France');
 	await expect(page.getByRole('button', { name: 'Remove filter Country: France' })).toBeVisible();
+	await expect(page.locator('path.clicks')).toHaveCount(1);
 	await page.screenshot({ path: 'test-results/analytics-phone.png', fullPage: true });
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

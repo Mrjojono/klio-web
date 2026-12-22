@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
+import { placeName, radiusFor, toMarkers } from '#lib/features/overview/map/places.ts';
 
 const parse = (search: string) => parseState(new URLSearchParams(search));
 
@@ -24,4 +25,22 @@ describe('analytics filters in the URL', () => {
 		expect((toQuery(s, now) as { to: string }).to).toBe(new Date(now).toISOString());
 	});
 	it('sends filters to the API', () => expect(toQuery(parse('days=1&country=France'), 86_400_000)).toMatchObject({ from: new Date(0).toISOString(), includeBots: 'false', country: 'France', linkId: undefined }));
+});
+
+describe('map markers', () => {
+	const place = (clicks: number, extra = {}) => ({ countryCode: 'FR', country: 'France', city: null, latitude: null, longitude: null, clicks, ...extra });
+	const centers = new Map<string, [number, number]>([['FR', [46.6, 2.5]]]);
+	it('puts a known city at its position, a country alone at its center, the largest below', () => {
+		const markers = toMarkers([place(1), place(9, { city: 'Paris', latitude: 48.9, longitude: 2.4 })], centers);
+		expect(markers.map((m) => [m.at, m.countryOnly])).toEqual([[[48.9, 2.4], false], [[46.6, 2.5], true]]);
+	});
+	it('accepts coordinates equal to zero, drops an unknown country', () => {
+		expect(toMarkers([place(1, { latitude: 0, longitude: 0 })], centers)[0]!.at).toEqual([0, 0]);
+		expect(toMarkers([place(1, { countryCode: 'ZZ' })], centers)).toEqual([]);
+	});
+	it('scales the area, not the radius', () => expect(radiusFor(25, 100)).toBe(14));
+	it('names a place', () => {
+		expect(placeName(place(1, { city: 'Paris' }))).toBe('Paris, France');
+		expect(placeName(place(1))).toBe('France');
+	});
 });

@@ -3504,6 +3504,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analytics/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where clicks come from, for a map: approximate position from the IP address */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    includeBots?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    linkId?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            places: {
+                                countryCode: string | null;
+                                country: string | null;
+                                city: string | null;
+                                latitude: number | null;
+                                longitude: number | null;
+                                clicks: number;
+                            }[];
+                            located: number;
+                            unlocated: number;
+                            hasMore: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analytics/top-links": {
         parameters: {
             query?: never;

@@ -4,11 +4,13 @@
 	import { getOverview } from '#lib/features/overview/api.ts';
 	import ActiveFilters from '#lib/features/overview/components/ActiveFilters.svelte';
 	import BreakdownPanel from '#lib/features/overview/components/BreakdownPanel.svelte';
+	import MapCard from '#lib/features/overview/components/MapCard.svelte';
 	import PeriodFilter from '#lib/features/overview/components/PeriodFilter.svelte';
 	import ScopeFilter from '#lib/features/overview/components/ScopeFilter.svelte';
 	import TopLinks from '#lib/features/overview/components/TopLinks.svelte';
 	import TrendCard from '#lib/features/overview/components/TrendCard.svelte';
 	import { parseState, periodLabel, toQuery, toSearch, type AnalyticsState, type Dimension } from '#lib/features/overview/filters.ts';
+	import type { Places } from '#lib/features/overview/map/places.ts';
 	import Card from '#lib/ui/Card.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -29,6 +31,10 @@
 		else dimensions[d] = value;
 		update({ dimensions });
 	}
+	/** Depuis la carte : le pays, et la ville quand elle est connue. */
+	function selectPlace({ country, city }: Places['places'][number]) {
+		if (country) update({ dimensions: { ...filters.dimensions, country, ...(city ? { city } : {}) } });
+	}
 	function remove(key: Dimension | 'linkId') {
 		if (key === 'linkId') return update({ linkId: '' });
 		const dimensions = { ...filters.dimensions };
@@ -44,7 +50,7 @@
 	];
 </script>
 
-<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row to filter the whole page." />
+<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row or map circle to filter the whole page." />
 
 <div class="filters">
 	<PeriodFilter {filters} onchange={update} />
@@ -65,6 +71,7 @@
 				Long period: figures come from daily totals, updated every few minutes. Unique visitors are estimated, usually within about 2%.
 			</p>
 		{/if}
+		<MapCard {filters} onselect={selectPlace} />
 		<div class="grid">
 			{#each PANELS as p (p.title)}
 				<BreakdownPanel title={p.title} tabs={p.tabs} {data} {filters} onfilter={toggle} />

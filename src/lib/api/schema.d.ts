@@ -1115,6 +1115,7 @@ export interface paths {
                                 /** Format: date-time */
                                 expiresAt: string;
                                 token?: string;
+                                emailed?: boolean;
                             }[];
                         };
                     };
@@ -1122,7 +1123,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Invite someone (the token is returned once, valid 7 days) */
+        /** Invite someone by e-mail when sending is configured (the token is returned once, valid 7 days) */
         post: {
             parameters: {
                 query?: never;
@@ -1160,6 +1161,56 @@ export interface paths {
                             /** Format: date-time */
                             expiresAt: string;
                             token?: string;
+                            emailed?: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/invitations/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send an invitation again with a new link (the previous one stops working) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "VIEWER" | "MEMBER" | "ADMIN" | "OWNER";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            token?: string;
+                            emailed?: boolean;
                         };
                     };
                 };

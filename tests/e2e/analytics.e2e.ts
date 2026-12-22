@@ -1,0 +1,107 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Le calcul est testé dans le backend (sans worker ici, aucun clic n'est enregistré) : on vérifie l'écran. */
+const CLICKS = [
+	...Array(60).fill({ country: 'France', device: 'mobile', refererHost: 'news.example', utmCampaign: 'winter' }),
+	...Array(25).fill({ country: 'France', device: 'desktop', refererHost: 'unknown', utmCampaign: 'unknown' }),
+	...Array(15).fill({ country: 'Togo', device: 'mobile', refererHost: 'unknown', utmCampaign: 'unknown' })
+] as Record<string, string>[];
+const DIMENSIONS = ['country', 'city', 'region', 'browser', 'os', 'device', 'refererHost', 'variant', 'language', 'asOrg', 'network', 'utmSource', 'utmMedium', 'utmCampaign'];
+
+async function fakeClicks(page: Page) {
+	await page.route((u) => u.pathname === '/api/overview', (route) => {
+		const q = new URL(route.request().url()).searchParams;
+		const kept = CLICKS.filter((c) => DIMENSIONS.every((d) => !q.get(d) || (c[d] ?? 'unknown') === q.get(d)));
+		const count = (d: string) => {
+			const n = new Map<string, number>();
+			for (const c of kept) n.set(c[d] ?? 'unknown', (n.get(c[d] ?? 'unknown') ?? 0) + 1);
+			return [...n].map(([value, clicks]) => ({ value, clicks })).sort((a, b) => b.clicks - a.clicks);
+		};
+		const series = (offset: number, scale: number) =>
+			Array.from({ length: 8 }, (_, i) => {
+				const clicks = Math.round((kept.length * scale * (i + 1)) / 36);
+				return { bucket: new Date(Date.UTC(2026, 0, 10 + offset + i)).toISOString(), clicks, uniqueVisitors: Math.round(clicks * 0.8) };
+			});
+		return route.fulfill({
+			json: {
+				range: { from: '2026-01-10T00:00:00.000Z', to: '2026-01-18T00:00:00.000Z', includeBots: false, interval: 'day' },
+				source: 'events',
+				summary: { clicks: kept.length, uniqueVisitors: 80, uniqueVisitorsEstimated: false, botClicks: 20, firstClickAt: null, lastClickAt: null },
+				previous: { clicks: kept.length / 2, uniqueVisitors: 100 },
+				timeseries: series(0, 1),
+				previousTimeseries: series(-8, 0.5),
+				links: { total: 1, active: 1, disabled: 0, expired: 0, blocked: 0 },
+				topLinks: [{ linkId: '7d0c1c52-6b6e-4b0e-9d0a-0d8f6b1f2a11', code: 'promo', targetUrl: 'https://example.com', clicks: kept.length, uniqueVisitors: 80 }],
+				breakdowns: Object.fromEntries(DIMENSIONS.map((d) => [d, count(d)]))
+			}
+		});
+	});
+}
+
+test('clicking rows filters the whole page, and the address keeps the filters', async ({ page }) => {
+	await fakeClicks(page);
+	await page.goto('/analytics');
+	const clicks = page.getByRole('button', { name: /^Clicks/ });
+	await expect(clicks).toContainText('100');
+	await expect(clicks).toContainText('+100%');
+	await page.screenshot({ path: 'test-results/analytics.png', fullPage: true });
+
+	await page.getByRole('button', { name: /^France/ }).click();
+	await expect(clicks).toContainText('85');
+	await page.getByRole('button', { name: /^mobile/ }).click();
+	await expect(clicks).toContainText('60');
+	await expect(page).toHaveURL(/country=France/);
+	await expect(page).toHaveURL(/device=mobile/);
+
+	await page.reload();
+	await expect(clicks).toContainText('60');
+	await page.getByRole('region', { name: 'Sources' }).getByRole('button', { name: 'Campaign' }).click();
+	await expect(page.getByRole('button', { name: /^winter/ })).toContainText('100.0%');
+	await expect(page.getByRole('region', { name: 'Sources' }).getByRole('link', { name: 'Export CSV' })).toHaveAttribute('href', /dimension=utmCampaign/);
+
+	await page.getByRole('button', { name: 'Show only /promo' }).click();
+	await expect(page.getByRole('button', { name: 'Remove filter Link: /promo' })).toBeVisible();
+	await page.goBack();
+	await expect(page.getByRole('button', { name: /Remove filter Link/ })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Remove filter Country: France' }).click();
+	await expect(clicks).toContainText('75');
+});
+
+test('chart: metric switch, tooltip by mouse and keyboard', async ({ page }) => {
+	await fakeClicks(page);
+	await page.goto('/analytics');
+	await page.getByRole('button', { name: /^Visitors/ }).click();
+	const chart = page.getByRole('application');
+	await chart.hover();
+	await expect(chart).toContainText('visitors');
+	await page.screenshot({ path: 'test-results/analytics-tooltip.png' });
+	await page.mouse.move(0, 0);
+	await chart.focus();
+	await page.keyboard.press('ArrowLeft');
+	await expect(chart).toHaveAttribute('aria-label', /^Sat, Jan 17: 18 visitors, previous period 9$/);
+});
+
+test('custom dates are sent to the real server', async ({ page }) => {
+	await page.goto('/analytics');
+	await page.getByRole('combobox', { name: 'Period' }).click();
+	await page.getByRole('option', { name: 'Custom dates' }).click();
+	await page.getByLabel('From', { exact: true }).fill('2026-01-10');
+	await page.getByLabel('To', { exact: true }).fill('2026-01-12');
+	const answer = page.waitForResponse((r) => r.url().includes('/api/overview?') && r.url().includes('to='));
+	await page.getByRole('button', { name: 'Apply' }).click();
+	expect((await answer).status()).toBe(200);
+	await expect(page).toHaveURL(/from=2026-01-10&to=2026-01-12/);
+	await expect(page.getByText('Top links · Jan 10, 2026 – Jan 12, 2026')).toBeVisible();
+	await expect(page.getByText('No clicks in this period.').first()).toBeVisible();
+	await page.getByRole('region', { name: 'Locations' }).getByRole('button', { name: 'Cities' }).click();
+	await expect(page.getByText('No cities known for these clicks.')).toBeVisible();
+});
+
+test('phone width: nothing overflows', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await fakeClicks(page);
+	await page.goto('/analytics?country=France');
+	await expect(page.getByRole('button', { name: 'Remove filter Country: France' })).toBeVisible();
+	await page.screenshot({ path: 'test-results/analytics-phone.png', fullPage: true });
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

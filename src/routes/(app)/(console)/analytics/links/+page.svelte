@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getTopLinks, offsetPage, RANGES } from '#lib/features/overview/api.ts';
-	import { filtersFrom } from '#lib/features/overview/filters.ts';
+	import { getTopLinks, offsetPage } from '#lib/features/overview/api.ts';
+	import { parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
 	import Card from '#lib/ui/Card.svelte';
 	import LoadMore from '#lib/ui/LoadMore.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -9,13 +9,12 @@
 	import { formatInt, shortUrl } from '#lib/utils/format.ts';
 	import { paged } from '#lib/utils/paged.svelte.ts';
 
-	const filters = $derived(filtersFrom(page.url.searchParams));
-	const period = $derived(RANGES.find((r) => r.value === String(filters.days))?.label ?? `Last ${filters.days} days`);
-	const links = paged(offsetPage((offset, limit) => getTopLinks({ ...filters.query, offset, limit })));
+	const filters = $derived(parseState(page.url.searchParams));
+	const links = paged(offsetPage((offset, limit) => getTopLinks({ ...toQuery(filters), offset, limit })));
 </script>
 
-<nav class="crumbs muted"><a href="/analytics">Analytics</a> / Links</nav>
-<PageHeader title="Links by clicks" subtitle="{period}, every link with at least one click." />
+<nav class="crumbs muted"><a href="/analytics?{toSearch(filters)}">Analytics</a> / Links</nav>
+<PageHeader title="Links by clicks" subtitle="{periodLabel(filters)}, every link with at least one click." />
 
 {#if links.error}<Notice>{links.error.message}</Notice>{/if}
 <Card padded={false}>

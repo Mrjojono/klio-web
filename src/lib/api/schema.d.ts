@@ -3227,8 +3227,23 @@ export interface paths {
                     interval?: "hour" | "day" | "week" | "month";
                     includeBots?: string;
                     limit?: number;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
                     folderId?: string;
                     campaignId?: string;
+                    linkId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -3274,6 +3289,12 @@ export interface paths {
                                 clicks: number;
                                 uniqueVisitors: number;
                             }[];
+                            previousTimeseries: {
+                                /** Format: date-time */
+                                bucket: string;
+                                clicks: number;
+                                uniqueVisitors: number;
+                            }[];
                             links: {
                                 total: number;
                                 active: number;
@@ -3293,7 +3314,7 @@ export interface paths {
                                     value: string;
                                     clicks: number;
                                 }[];
-                                device: {
+                                city: {
                                     value: string;
                                     clicks: number;
                                 }[];
@@ -3305,7 +3326,19 @@ export interface paths {
                                     value: string;
                                     clicks: number;
                                 }[];
+                                device: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
                                 refererHost: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                variant: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                region: {
                                     value: string;
                                     clicks: number;
                                 }[];
@@ -3318,6 +3351,18 @@ export interface paths {
                                     clicks: number;
                                 }[];
                                 network: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                utmSource: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                utmMedium: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                utmCampaign: {
                                     value: string;
                                     clicks: number;
                                 }[];
@@ -3349,10 +3394,24 @@ export interface paths {
                     from?: string;
                     to?: string;
                     includeBots?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
                     folderId?: string;
                     campaignId?: string;
-                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource";
                     linkId?: string;
+                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
                     limit?: number;
                     offset?: number;
                 };
@@ -3370,7 +3429,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource";
+                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
                             items: {
                                 value: string;
                                 clicks: number;
@@ -3378,6 +3437,62 @@ export interface paths {
                             hasMore: boolean;
                         };
                     };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/breakdown.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One dimension as CSV (first 10,000 values) */
+        get: {
+            parameters: {
+                query: {
+                    from?: string;
+                    to?: string;
+                    includeBots?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    linkId?: string;
+                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -3403,8 +3518,23 @@ export interface paths {
                     from?: string;
                     to?: string;
                     includeBots?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
                     folderId?: string;
                     campaignId?: string;
+                    linkId?: string;
                     limit?: number;
                     offset?: number;
                 };
@@ -3557,6 +3687,14 @@ export interface paths {
                                     clicks: number;
                                 }[];
                                 utmSource: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                utmMedium: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
+                                utmCampaign: {
                                     value: string;
                                     clicks: number;
                                 }[];

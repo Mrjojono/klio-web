@@ -20,5 +20,11 @@
 		gap: 24px;
 		padding: 32px 40px 48px;
 	}
+	/* Impression (rapport de preuves) : le contenu seul, sans la navigation. */
+	@media print {
+		.shell { display: block; }
+		.shell > :global(:not(main)) { display: none; }
+		main { padding: 0; }
+	}
 	@media (max-width: 640px) { main { padding: 20px 16px 32px; } }
 </style>

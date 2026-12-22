@@ -4930,6 +4930,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/links/{ref}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evidence report of a link: history and clicks with their proofs (klio-evidence/v1) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Default: creation of the link */
+                    from?: string;
+                    /** @description Default: now */
+                    to?: string;
+                };
+                header?: never;
+                path: {
+                    /** @description id (UUID) or short code */
+                    ref: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            format: string;
+                            /** Format: date-time */
+                            generatedAt: string;
+                            encodings: {
+                                click: string;
+                                audit: string;
+                                auditDigest: string;
+                                merkle: string;
+                            };
+                            link: {
+                                code: string;
+                                title: string | null;
+                                targetUrl: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "EXPIRED" | "DISABLED" | "BLOCKED";
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            period: {
+                                /** Format: date-time */
+                                from: string;
+                                /** Format: date-time */
+                                to: string;
+                            };
+                            registry: {
+                                chainId: number;
+                                contractAddress: string;
+                            } | null;
+                            summary: {
+                                clicks: number;
+                                truncated: boolean;
+                                history: number;
+                                intact: number;
+                                altered: number;
+                                pending: number;
+                                batches: number;
+                                batchesOnChain: number;
+                            };
+                            anchors: {
+                                id: string;
+                                merkleRoot: string;
+                                leafCount: number;
+                                /** Format: date-time */
+                                fromClickedAt: string | null;
+                                /** Format: date-time */
+                                toClickedAt: string | null;
+                                status: string;
+                                chainId: number | null;
+                                contractAddress: string | null;
+                                txHash: string | null;
+                                blockNumber: string | null;
+                                /** Format: date-time */
+                                anchoredAt: string | null;
+                                explorerUrl: string | null;
+                                error: string | null;
+                                auditCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                batchIntact: boolean;
+                                onChain: boolean | null;
+                            }[];
+                            clicks: {
+                                clickId: string;
+                                linkCode: string;
+                                clickedAtMs: number;
+                                ipHash: string | null;
+                                countryCode: string | null;
+                                destinationUrl: string | null;
+                                isBot: boolean;
+                                inclusion: {
+                                    anchorId: string;
+                                    leaf: string;
+                                    leafIndex: number;
+                                    proof: string[];
+                                } | null;
+                                /** @enum {string} */
+                                verdict: "intact" | "altered" | "pending";
+                            }[];
+                            history: {
+                                entryId: string;
+                                kind: string;
+                                subjectId: string;
+                                occurredAtMs: number;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                                payloadDigest: string;
+                                inclusion: {
+                                    anchorId: string;
+                                    leaf: string;
+                                    leafIndex: number;
+                                    proof: string[];
+                                } | null;
+                                /** @enum {string} */
+                                verdict: "intact" | "altered" | "pending";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clicks/{id}/proof": {
         parameters: {
             query?: never;

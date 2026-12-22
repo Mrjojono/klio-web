@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { ACCOUNT, run } from './account.ts';
 
 /** Ce que le backend refuse à un VIEWER ne doit pas lui être proposé. */
-const WRITE = /^(Create|New campaign|Bulk create|Re-?scan|Disable|Enable|Delete|Rename|Edit|Add|Remove|Save|Launch|End|Retry|Dismiss|Block link|Send test|Invite|Revoke)/;
+const WRITE = /^(Create|New campaign|Bulk create|Re-?scan|Disable|Enable|Delete|Rename|Edit|Mark as|Add|Remove|Save|Launch|End|Retry|Dismiss|Block link|Send test|Invite|Revoke)/;
 const code = `read-${run}`;
 
 async function post(api: APIRequestContext, url: string, data: object, method = 'POST') {
@@ -44,6 +44,7 @@ test('a viewer reads everything and is offered no write action', async ({ browse
 		[`/marketing/${campaign}`, `Season ${run}`],
 		['/campaigns', 'No campaign yet'],
 		['/webhooks', 'Success rate'],
+		['/alerts', 'Only admins change these settings.'],
 		['/security/reports', 'No open reports']
 	];
 	for (const [path, shown] of pages) {

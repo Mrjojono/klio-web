@@ -15,6 +15,7 @@ export const ICONS = {
 	close: 'M6 6l12 12M18 6L6 18',
 	check: 'M5 12l5 5L20 7',
 	mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+	bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
 	flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
 	feed: 'M5 19a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16',
 	webhook: 'M9 8a3 3 0 1 1 5 2l-3 5M15 16h-5M17 13a3 3 0 1 1-2 5M7 13a3 3 0 1 0 3 5',

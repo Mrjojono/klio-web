@@ -79,6 +79,7 @@
 		</div>
 		<div class="actions">
 			<Select aria-label="Period" bind:value={period} options={periods} />
+			<Button variant="secondary" href="/analytics/report?days=30&campaignId={c.id}">Report</Button>
 			{#if session.canEdit}
 			<Button variant="secondary" onclick={() => (editing = { name: c.name, description: c.description ?? '', startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt) })}>Edit</Button>
 			<Button variant="ghost" onclick={() => remove_.run()}>Delete</Button>

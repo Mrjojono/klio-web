@@ -238,3 +238,31 @@ test.describe('far from UTC', () => {
 		await expect(page.getByText('Long periods are grouped by UTC day, not your local time.')).toBeVisible();
 	});
 });
+
+test('report: figures to print, and a weekly e-mail to members', async ({ page }) => {
+	await fakeClicks(page);
+	await page.goto('/analytics?country=Togo');
+	await page.getByRole('link', { name: 'Report', exact: true }).click();
+	await expect(page).toHaveURL(/\/analytics\/report\?country=Togo/);
+	await expect(page.getByRole('heading', { name: 'Report', level: 1 })).toBeVisible();
+	await expect(page.getByText('All links · Last 7 days · Country: Togo')).toBeVisible();
+	await expect(page.getByRole('row', { name: /\/promo/ })).toContainText('15');
+	await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeEnabled();
+
+	// Le serveur de test n'a pas de SMTP : la planification s'enregistre et le dit.
+	await expect(page.getByText('E-mail sending is not set up')).toBeVisible();
+	const schedule = page.getByRole('button', { name: 'Schedule this report' });
+	await expect(schedule).toBeDisabled();
+	await page.getByRole('checkbox').first().check();
+	await schedule.click();
+	await expect(page.getByText(/All links, weekly to/)).toBeVisible();
+
+	await page.emulateMedia({ media: 'print' });
+	await expect(schedule).toBeHidden();
+	await page.screenshot({ path: 'test-results/report-print.png', fullPage: true });
+	await page.emulateMedia({ media: 'screen' });
+
+	page.once('dialog', (d) => d.accept());
+	await page.getByRole('button', { name: 'Stop' }).click();
+	await expect(page.getByText('No scheduled report yet.')).toBeVisible();
+});

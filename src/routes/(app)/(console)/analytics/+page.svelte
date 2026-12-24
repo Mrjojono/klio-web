@@ -13,6 +13,7 @@
 	import TrendCard from '#lib/features/overview/components/TrendCard.svelte';
 	import { parseState, periodLabel, toQuery, toSearch, type AnalyticsState, type Dimension } from '#lib/features/overview/filters.ts';
 	import type { Places } from '#lib/features/overview/map/places.ts';
+	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Notice from '#lib/ui/Notice.svelte';
@@ -57,7 +58,9 @@
 	];
 </script>
 
-<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row or map circle to filter the whole page." />
+<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row or map circle to filter the whole page.">
+	{#snippet actions()}<Button variant="secondary" href="/analytics/report?{toSearch(filters)}">Report</Button>{/snippet}
+</PageHeader>
 
 <div class="filters">
 	<PeriodFilter {filters} onchange={update} />

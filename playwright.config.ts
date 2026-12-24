@@ -57,7 +57,9 @@ export default defineConfig({
 				GEO_PROVIDER: 'none',
 				THREAT_FEEDS: 'none',
 				RESOLVE_REDIRECTS: 'never',
-				CLICK_PROTECTION: 'false'
+				CLICK_PROTECTION: 'false',
+				// Tous les parcours viennent de la même adresse, en moins d'une minute.
+				RATE_LIMIT_MAX: '5000'
 			}
 		},
 		{ command: `bunx vite preview --host 127.0.0.1 --port ${WEB_PORT}`, url: `http://127.0.0.1:${WEB_PORT}`, env: { KLIO_API_URL: API } }

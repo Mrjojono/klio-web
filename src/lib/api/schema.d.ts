@@ -3224,6 +3224,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/report-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scheduled e-mail reports of this workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                campaignId: string | null;
+                                folderId: string | null;
+                                scopeName: string | null;
+                                /** @enum {string} */
+                                frequency: "WEEKLY" | "MONTHLY";
+                                timeZone: string;
+                                sendHour: number;
+                                recipients: {
+                                    userId: string;
+                                    name: string;
+                                    email: string;
+                                }[];
+                                /** Format: date-time */
+                                nextRunAt: string;
+                                /** Format: date-time */
+                                lastSentAt: string | null;
+                                lastError: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            emailConfigured: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Send a weekly or monthly report to members */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        campaignId?: string | null;
+                        /** Format: uuid */
+                        folderId?: string | null;
+                        /** @enum {string} */
+                        frequency: "WEEKLY" | "MONTHLY";
+                        timeZone: string;
+                        /** @default 7 */
+                        sendHour?: number;
+                        /** @description Members of the workspace */
+                        recipientUserIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            campaignId: string | null;
+                            folderId: string | null;
+                            scopeName: string | null;
+                            /** @enum {string} */
+                            frequency: "WEEKLY" | "MONTHLY";
+                            timeZone: string;
+                            sendHour: number;
+                            recipients: {
+                                userId: string;
+                                name: string;
+                                email: string;
+                            }[];
+                            /** Format: date-time */
+                            nextRunAt: string;
+                            /** Format: date-time */
+                            lastSentAt: string | null;
+                            lastError: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/report-schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop a scheduled report */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/overview": {
         parameters: {
             query?: never;
@@ -4820,7 +4973,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "link.created" | "link.updated" | "link.deleted" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed" | "alerts.changed";
+                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "link.created" | "link.updated" | "link.deleted" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed" | "alerts.changed" | "report.changed";
                     /** @description id of the link, scan, report… */
                     subjectId?: string;
                 };

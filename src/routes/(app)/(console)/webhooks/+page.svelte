@@ -2,6 +2,8 @@
 	import { session } from '#lib/features/auth/session.svelte.ts';
 	import { getReliability, listWorkspaceDeliveries, retryFailed } from '#lib/features/webhooks/api.ts';
 	import DeliveriesTable from '#lib/features/webhooks/components/DeliveriesTable.svelte';
+	import FailingWebhooks from '#lib/features/webhooks/components/FailingWebhooks.svelte';
+	import WebhookAlertSettings from '#lib/features/webhooks/components/WebhookAlertSettings.svelte';
 	import type { Delivery, DeliveryStatus } from '#lib/features/webhooks/types.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -46,6 +48,8 @@
 
 <PageHeader title="Webhooks" subtitle="Deliveries to your endpoints, across every link of this workspace." />
 
+<FailingWebhooks />
+
 {#if reliability.data}
 	{@const r = reliability.data}
 	<div class="tiles">
@@ -86,6 +90,8 @@
 	{/if}
 	<LoadMore hasMore={deliveries.hasMore} loading={deliveries.loading} onmore={deliveries.more} />
 </Card>
+
+<WebhookAlertSettings />
 
 <style>
 	.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }

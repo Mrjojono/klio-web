@@ -13,7 +13,7 @@
 		<ul>
 			{#each outages.data.items as o (o.id)}
 				<li>
-					<a class="mono" href="/links/{o.code}">/{o.code}</a>: {formatInt(o.failedCount)} failures in a row since {formatDateTime(o.startedAt)}
+					{#if o.code}<a class="mono" href="/links/{o.code}">/{o.code}</a>{:else}<span class="mono">{o.endpointHost}</span>{/if}: {formatInt(o.failedCount)} failures in a row since {formatDateTime(o.startedAt)}
 					({o.lastStatusCode ? `HTTP ${o.lastStatusCode}` : (o.lastError ?? 'unreachable')})
 				</li>
 			{/each}

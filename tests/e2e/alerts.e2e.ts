@@ -55,3 +55,19 @@ test('webhooks: failing ones are listed, and the alert threshold is saved', asyn
 	await page.reload();
 	await expect(threshold).toHaveValue('3');
 });
+
+test('workspace webhooks: add, show the secret once, turn off, delete', async ({ page }) => {
+	await page.goto('/webhooks');
+	await page.getByLabel('Endpoint URL').fill('https://example.com/hooks/klio-e2e');
+	await page.getByRole('button', { name: 'Add webhook' }).click();
+	await expect(page.getByText('Signing secret, shown only once')).toBeVisible();
+	const row = page.getByRole('listitem').filter({ hasText: 'hooks/klio-e2e' });
+	await expect(row).toContainText('Conversion');
+	await row.getByRole('button', { name: 'Turn off' }).click();
+	await expect(row.getByRole('button', { name: 'Turn on' })).toBeVisible();
+	await page.reload();
+	await expect(page.getByText('Signing secret, shown only once')).toHaveCount(0);
+	page.on('dialog', (d) => d.accept());
+	await row.getByRole('button', { name: 'Delete' }).click();
+	await expect(row).toHaveCount(0);
+});

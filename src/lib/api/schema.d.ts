@@ -4515,6 +4515,7 @@ export interface paths {
                         "application/json": {
                             id: string;
                             event: string;
+                            endpointId: string | null;
                             clickId: string | null;
                             /** @enum {string} */
                             status: "PENDING" | "DELIVERED" | "FAILED";
@@ -4573,6 +4574,7 @@ export interface paths {
                             items: {
                                 id: string;
                                 event: string;
+                                endpointId: string | null;
                                 clickId: string | null;
                                 /** @enum {string} */
                                 status: "PENDING" | "DELIVERED" | "FAILED";
@@ -4675,6 +4677,7 @@ export interface paths {
                             items: {
                                 id: string;
                                 event: string;
+                                endpointId: string | null;
                                 clickId: string | null;
                                 /** @enum {string} */
                                 status: "PENDING" | "DELIVERED" | "FAILED";
@@ -4688,7 +4691,8 @@ export interface paths {
                                 payload: {
                                     [key: string]: unknown;
                                 };
-                                linkCode: string;
+                                linkCode: string | null;
+                                endpointHost: string | null;
                             }[];
                             nextCursor: string | null;
                         };
@@ -4758,6 +4762,216 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workspace/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Webhooks of the workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                url: string;
+                                events: string[];
+                                enabled: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a workspace webhook (the signing secret is returned once) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        url: string;
+                        events: ("click.created" | "link.expired" | "link.disabled" | "link.blocked" | "link.click_spike" | "conversion.created")[];
+                        /** @default true */
+                        enabled?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            url: string;
+                            events: string[];
+                            enabled: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            secret: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workspace/webhooks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        url?: string;
+                        events?: ("click.created" | "link.expired" | "link.disabled" | "link.blocked" | "link.click_spike" | "conversion.created")[];
+                        enabled?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            url: string;
+                            events: string[];
+                            enabled: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/workspace/webhooks/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a webhook.test event */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            event: string;
+                            endpointId: string | null;
+                            clickId: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "DELIVERED" | "FAILED";
+                            attempts: number;
+                            lastStatusCode: number | null;
+                            lastError: string | null;
+                            /** Format: date-time */
+                            deliveredAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            payload: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/webhooks/outages": {
         parameters: {
             query?: never;
@@ -4784,8 +4998,10 @@ export interface paths {
                         "application/json": {
                             items: {
                                 id: string;
-                                linkId: string;
-                                code: string;
+                                linkId: string | null;
+                                endpointId: string | null;
+                                code: string | null;
+                                endpointHost: string | null;
                                 /** Format: date-time */
                                 startedAt: string;
                                 failedCount: number;
@@ -5092,7 +5308,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "link.created" | "link.updated" | "link.deleted" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed" | "alerts.changed" | "report.changed";
+                    kind?: "scan.completed" | "security.decision" | "link.blocked" | "link.unblocked" | "link.created" | "link.updated" | "link.deleted" | "abuse.reported" | "abuse.resolved" | "campaign.launched" | "campaign.ended" | "registry.alert" | "policy.changed" | "detection.changed" | "alerts.changed" | "report.changed" | "webhook.changed";
                     /** @description id of the link, scan, report… */
                     subjectId?: string;
                 };

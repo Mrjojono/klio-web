@@ -37,3 +37,21 @@ test('a spike shows on the dashboard, then is reviewed', async ({ page }) => {
 	await row.getByRole('button', { name: 'Mark as reviewed' }).click();
 	await expect(page.getByText('Nothing to review')).toBeVisible();
 });
+
+test('webhooks: failing ones are listed, and the alert threshold is saved', async ({ page }) => {
+	// La détection est testée dans le backend (pas de worker ici) : on vérifie l'écran.
+	await page.route((u) => u.pathname === '/api/webhooks/outages', (route) =>
+		route.fulfill({ json: { items: [{ id: 'o1', linkId: 'l1', code: 'promo', startedAt: '2026-01-10T10:00:00.000Z', failedCount: 7, lastStatusCode: 500, lastError: 'HTTP 500' }] } })
+	);
+	await page.goto('/webhooks');
+	await expect(page.getByText('A webhook is failing')).toBeVisible();
+	await expect(page.getByText(/7 failures in a row/)).toContainText('HTTP 500');
+
+	const threshold = page.getByLabel('Failures in a row');
+	await expect(threshold).toHaveValue('5');
+	await threshold.fill('3');
+	await page.getByRole('button', { name: 'Save alerts' }).click();
+	await expect(page.getByText('Saved.')).toBeVisible();
+	await page.reload();
+	await expect(threshold).toHaveValue('3');
+});

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatCompact, formatDelta, formatPercent } from '#lib/utils/format.ts';
+	import { utcNote } from '#lib/utils/timeZone.ts';
 	import type { SpikeMark } from '../spikes.ts';
 	import type { Overview } from '../types.ts';
 	import TrendChart from './TrendChart.svelte';
@@ -11,6 +12,7 @@
 		{ key: 'clicks', label: 'Clicks' },
 		{ key: 'uniqueVisitors', label: 'Visitors' }
 	] as const;
+	const note = $derived(utcNote(data.range.timeZone, data.range.interval));
 	const bots = $derived(data.summary.botClicks);
 	const seen = $derived(data.range.includeBots ? data.summary.clicks : data.summary.clicks + bots);
 </script>
@@ -31,7 +33,10 @@
 			<span class="hint">{seen ? formatPercent(bots / seen) : '0%'} of all traffic</span>
 		</div>
 	</div>
-	<div class="body"><TrendChart series={data.timeseries} previous={data.previousTimeseries} interval={data.range.interval} {metric} {spikes} /></div>
+	<div class="body">
+		<TrendChart series={data.timeseries} previous={data.previousTimeseries} interval={data.range.interval} timeZone={data.range.timeZone} {metric} {spikes} />
+		{#if note}<p class="hint">{note}</p>{/if}
+	</div>
 </section>
 
 <style>
@@ -49,5 +54,6 @@
 	b { color: var(--teal-ink); }
 	b.down { color: var(--red); }
 	.body { padding: 18px 20px; }
+	.body p { margin: 8px 0 0; }
 	@media (max-width: 640px) { button, .stat { padding: 12px; } .value { font-size: 20px; } }
 </style>

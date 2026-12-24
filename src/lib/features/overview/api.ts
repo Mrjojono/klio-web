@@ -1,9 +1,10 @@
 import { api, unwrap } from '#lib/api/client.ts';
 import { withWorkspace } from '#lib/api/workspace.ts';
+import { browserZone } from '#lib/utils/timeZone.ts';
 import type { OverviewQuery } from './types.ts';
 
 export const getOverview = (query: Partial<OverviewQuery> = {}) =>
-	unwrap(api.GET('/api/overview', { params: { query: query as OverviewQuery } }));
+	unwrap(api.GET('/api/overview', { params: { query: { tz: browserZone(), ...query } as OverviewQuery } }));
 
 /** Périodes proposées dans la console (jours). */
 export const RANGES = [

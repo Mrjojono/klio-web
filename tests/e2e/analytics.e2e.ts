@@ -34,7 +34,7 @@ async function fakeClicks(page: Page) {
 			});
 		return route.fulfill({
 			json: {
-				range: { from: '2026-01-10T00:00:00.000Z', to: '2026-01-18T00:00:00.000Z', includeBots: false, interval: 'day' },
+				range: { from: '2026-01-10T00:00:00.000Z', to: '2026-01-18T00:00:00.000Z', includeBots: false, interval: 'day', timeZone: 'UTC' },
 				source: 'events',
 				summary: { clicks: kept.length, uniqueVisitors: 80, uniqueVisitorsEstimated: false, botClicks: 20, firstClickAt: null, lastClickAt: null },
 				previous: { clicks: kept.length / 2, uniqueVisitors: 100 },
@@ -225,4 +225,16 @@ test('phone width: nothing overflows', async ({ page }) => {
 	await expect(page.locator('path.clicks')).toHaveCount(1);
 	await page.screenshot({ path: 'test-results/analytics-phone.png', fullPage: true });
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test.describe('far from UTC', () => {
+	test.use({ timezoneId: 'Asia/Tokyo' });
+
+	test('the browser zone is sent, and UTC days are announced', async ({ page }) => {
+		await fakeClicks(page);
+		const asked = page.waitForRequest((r) => new URL(r.url()).pathname === '/api/overview');
+		await page.goto('/analytics');
+		expect(new URL((await asked).url()).searchParams.get('tz')).toBe('Asia/Tokyo');
+		await expect(page.getByText('Long periods are grouped by UTC day, not your local time.')).toBeVisible();
+	});
 });

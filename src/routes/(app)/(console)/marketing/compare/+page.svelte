@@ -64,7 +64,7 @@
 	</Card>
 	<div class="charts">
 		{#each items as i (i.campaign.id)}
-			<Card title={i.campaign.name}><ClickChart series={i.timeseries} height={140} /></Card>
+			<Card title={i.campaign.name}><ClickChart series={i.timeseries} range={cmp.data.range} height={140} /></Card>
 		{/each}
 	</div>
 {/if}

@@ -1,3 +1,4 @@
+import { browserZone } from '#lib/utils/timeZone.ts';
 import { api, unwrap } from '#lib/api/client.ts';
 import type { CampaignStatsQuery, MarketingCampaignInput, MarketingCampaignPatch } from './types.ts';
 
@@ -19,7 +20,7 @@ export const changeCampaignLinks = (id: string, change: { add?: string[]; remove
 	unwrap(api.POST('/api/marketing-campaigns/{id}/links', { ...byId(id), body: change }));
 
 export const getCampaignStats = (id: string, query: Partial<CampaignStatsQuery> = {}) =>
-	unwrap(api.GET('/api/marketing-campaigns/{id}/stats', { params: { path: { id }, query: query as CampaignStatsQuery } }));
+	unwrap(api.GET('/api/marketing-campaigns/{id}/stats', { params: { path: { id }, query: { tz: browserZone(), ...query } as CampaignStatsQuery } }));
 
 export const compareCampaigns = (ids: string[], query: Partial<CampaignStatsQuery> = {}) =>
-	unwrap(api.GET('/api/marketing-campaigns/compare', { params: { query: { ...query, ids: ids.join(',') } as never } }));
+	unwrap(api.GET('/api/marketing-campaigns/compare', { params: { query: { tz: browserZone(), ...query, ids: ids.join(',') } as never } }));

@@ -1,3 +1,4 @@
+import { browserZone } from '#lib/utils/timeZone.ts';
 import { api, unwrap } from '#lib/api/client.ts';
 import { withWorkspace } from '#lib/api/workspace.ts';
 import type { BulkInput, BulkResult, CreateLinkInput, LinkQuery, StatsQuery, UpdateLinkInput } from './types.ts';
@@ -17,7 +18,7 @@ export const updateLink = (ref: string, body: UpdateLinkInput) =>
 export const deleteLink = (ref: string) => unwrap(api.DELETE('/api/links/{ref}', path(ref)));
 
 export const getLinkStats = (ref: string, query: Partial<StatsQuery> = {}) =>
-	unwrap(api.GET('/api/links/{ref}/stats', { params: { path: { ref }, query: query as StatsQuery } }));
+	unwrap(api.GET('/api/links/{ref}/stats', { params: { path: { ref }, query: { tz: browserZone(), ...query } as StatsQuery } }));
 
 export const listClicks = (ref: string, cursor?: string, includeBots = false) =>
 	unwrap(api.GET('/api/links/{ref}/clicks', { params: { path: { ref }, query: { cursor, includeBots: String(includeBots) } as never } }));

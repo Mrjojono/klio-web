@@ -2596,6 +2596,8 @@ export interface paths {
         get: {
             parameters: {
                 query: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     interval?: "hour" | "day" | "week" | "month";
@@ -2624,6 +2626,7 @@ export interface paths {
                                 includeBots: boolean;
                                 /** @enum {string} */
                                 interval: "hour" | "day" | "week" | "month";
+                                timeZone: string;
                             };
                             items: {
                                 campaign: {
@@ -2868,6 +2871,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     interval?: "hour" | "day" | "week" | "month";
@@ -2910,6 +2915,7 @@ export interface paths {
                                 includeBots: boolean;
                                 /** @enum {string} */
                                 interval: "hour" | "day" | "week" | "month";
+                                timeZone: string;
                             };
                             summary: {
                                 clicks: number;
@@ -3229,6 +3235,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     interval?: "hour" | "day" | "week" | "month";
@@ -3273,6 +3281,7 @@ export interface paths {
                                 includeBots: boolean;
                                 /** @enum {string} */
                                 interval: "hour" | "day" | "week" | "month";
+                                timeZone: string;
                             };
                             summary: {
                                 clicks: number;
@@ -3398,6 +3407,8 @@ export interface paths {
         get: {
             parameters: {
                 query: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     includeBots?: string;
@@ -3466,6 +3477,8 @@ export interface paths {
         get: {
             parameters: {
                 query: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     includeBots?: string;
@@ -3522,6 +3535,8 @@ export interface paths {
         get: {
             parameters: {
                 query: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     includeBots?: string;
@@ -3608,6 +3623,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     includeBots?: string;
@@ -3678,6 +3695,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     includeBots?: string;
@@ -3746,6 +3765,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
                     from?: string;
                     to?: string;
                     interval?: "hour" | "day" | "week" | "month";
@@ -3787,6 +3808,7 @@ export interface paths {
                                 includeBots: boolean;
                                 /** @enum {string} */
                                 interval: "hour" | "day" | "week" | "month";
+                                timeZone: string;
                             };
                             summary: {
                                 clicks: number;

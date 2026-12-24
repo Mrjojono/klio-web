@@ -31,7 +31,7 @@
 	<div class="grid">
 		<Card title="Activity">
 			{#snippet actions()}<a class="more" href="/analytics">Analytics</a>{/snippet}
-			<ClickChart series={overview.data.timeseries} />
+			<ClickChart series={overview.data.timeseries} range={overview.data.range} />
 		</Card>
 		<Card title="Protection">
 			{#snippet actions()}<a class="more" href="/security/events">Decisions</a>{/snippet}

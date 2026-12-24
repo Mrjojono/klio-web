@@ -114,7 +114,7 @@
 		</p>
 	{/if}
 
-	<Card title="Clicks"><ClickChart series={s.timeseries} height={200} /></Card>
+	<Card title="Clicks"><ClickChart series={s.timeseries} range={s.range} height={200} /></Card>
 
 	<Card title="Links" padded={false}>
 		<form class="addlinks" onsubmit={submitLinks}>

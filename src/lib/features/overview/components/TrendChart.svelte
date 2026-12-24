@@ -5,10 +5,12 @@
 
 	type Point = Overview['timeseries'][number];
 	/** Période en barres, période précédente en ligne, alignées par position. */
-	let { series, previous, interval, metric, spikes = [] }: {
+	let { series, previous, interval, timeZone = 'UTC', metric, spikes = [] }: {
 		series: Point[];
 		previous: Point[];
 		interval: Overview['range']['interval'];
+		/** Fuseau dans lequel l'API a découpé les jours. */
+		timeZone?: string;
 		metric: 'clicks' | 'uniqueVisitors';
 		spikes?: SpikeMark[];
 	} = $props();
@@ -25,12 +27,12 @@
 		const p = 10 ** Math.floor(Math.log10(v));
 		return Math.max(2, ((p >= 10 ? [1, 2, 3, 4, 5, 6, 8, 10] : [1, 2, 4, 6, 8, 10]).find((m) => m * p >= v) ?? 10) * p);
 	}
-	// Les jours, semaines et mois sont découpés en UTC par le serveur ; les heures s'affichent en heure locale.
+	// Jours, semaines et mois se lisent dans le fuseau où l'API les a découpés ; les heures en heure locale.
 	function label(iso: string) {
 		const d = new Date(iso);
 		if (interval === 'hour') return d.toLocaleString('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-		if (interval === 'month') return d.toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-		const day = d.toLocaleDateString('en', { weekday: interval === 'day' ? 'short' : undefined, month: 'short', day: 'numeric', timeZone: 'UTC' });
+		if (interval === 'month') return d.toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone });
+		const day = d.toLocaleDateString('en', { weekday: interval === 'day' ? 'short' : undefined, month: 'short', day: 'numeric', timeZone });
 		return interval === 'week' ? `Week of ${day}` : day;
 	}
 	function point(e: PointerEvent & { currentTarget: HTMLElement }) {

@@ -10,13 +10,14 @@
 <div class="scroll">
 	<table>
 		<thead>
-			<tr><th>Status</th><th>Link</th><th>Event</th><th>Attempts</th><th>Last error</th><th>When</th><th></th></tr>
+			<tr><th>Status</th><th>Link</th><th>Sent to</th><th>Event</th><th>Attempts</th><th>Last error</th><th>When</th><th></th></tr>
 		</thead>
 		<tbody>
 			{#each deliveries as d (d.id)}
 				<tr>
 					<td><Badge tone={TONE[d.status]}>{d.status.toLowerCase()}</Badge></td>
-					<td><a class="mono" href="/links/{d.linkCode}">/{d.linkCode}</a></td>
+					<td>{#if d.linkCode}<a class="mono" href="/links/{d.linkCode}">/{d.linkCode}</a>{:else}<span class="muted">—</span>{/if}</td>
+					<td class="muted">{d.endpointHost ?? 'Link webhook'}</td>
 					<td class="mono">{d.event}</td>
 					<td>{d.attempts}</td>
 					<td class="muted ellipsis">{d.lastError ?? '—'}</td>

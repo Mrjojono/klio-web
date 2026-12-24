@@ -4,6 +4,7 @@
 	import DeliveriesTable from '#lib/features/webhooks/components/DeliveriesTable.svelte';
 	import FailingWebhooks from '#lib/features/webhooks/components/FailingWebhooks.svelte';
 	import WebhookAlertSettings from '#lib/features/webhooks/components/WebhookAlertSettings.svelte';
+	import WorkspaceWebhooks from '#lib/features/webhooks/components/WorkspaceWebhooks.svelte';
 	import type { Delivery, DeliveryStatus } from '#lib/features/webhooks/types.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -43,6 +44,7 @@
 		queued = (await retryFailed([d.id])).queued;
 		await refresh();
 	});
+	const isAdmin = $derived(session.role === 'ADMIN' || session.role === 'OWNER');
 	const error = $derived(reliability.error ?? deliveries.error ?? retryAll.error ?? retryOne.error);
 </script>
 
@@ -90,6 +92,11 @@
 	{/if}
 	<LoadMore hasMore={deliveries.hasMore} loading={deliveries.loading} onmore={deliveries.more} />
 </Card>
+
+{#if isAdmin}
+	<!-- Le worker livre l'essai en quelques instants. -->
+	<WorkspaceWebhooks onsent={() => setTimeout(refresh, 1500)} />
+{/if}
 
 <WebhookAlertSettings />
 

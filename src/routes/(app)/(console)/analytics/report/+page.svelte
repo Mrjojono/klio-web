@@ -8,7 +8,7 @@
 	import PeriodFilter from '#lib/features/overview/components/PeriodFilter.svelte';
 	import ScopeFilter from '#lib/features/overview/components/ScopeFilter.svelte';
 	import TrendChart from '#lib/features/overview/components/TrendChart.svelte';
-	import { FILTER_LABEL, parseState, periodLabel, toQuery, toSearch, type AnalyticsState, type Dimension } from '#lib/features/overview/filters.ts';
+	import { FILTER_LABEL, parseState, periodLabel, toQuery, toSearch, valueLabel, type AnalyticsState, type Dimension } from '#lib/features/overview/filters.ts';
 	import ScheduledReports from '#lib/features/reports/components/ScheduledReports.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -30,8 +30,10 @@
 
 	/** Un rapport filtré doit le dire : sinon le lecteur croit voir tout le trafic. */
 	const filtered = $derived([
-		...Object.entries(filters.dimensions).map(([d, value]) => `${FILTER_LABEL[d as Dimension]}: ${value}`),
-		...(filters.linkId ? ['One link only'] : [])
+		...Object.entries(filters.dimensions).map(([d, value]) => `${FILTER_LABEL[d as Dimension]}: ${valueLabel(d as Dimension, value!)}`),
+		...(filters.linkId ? ['One link only'] : []),
+		...(filters.qrPlaceId ? ['One QR place only'] : []),
+		...(filters.area ? ['Selected map area only'] : [])
 	]);
 
 	function update(patch: Partial<AnalyticsState>) {

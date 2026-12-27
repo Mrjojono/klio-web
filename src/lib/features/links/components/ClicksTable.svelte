@@ -39,7 +39,7 @@
 								</span>
 							{/if}
 						</td>
-						<td><span class="main">{where.main}</span>{#if where.sub}<span class="sub">{where.sub}</span>{/if}</td>
+						<td><span class="main">{where.main}</span>{#if where.sub}<span class="sub">{where.sub}</span>{/if}{#if c.cityRisk === 'high'}<span class="sub" title="The city comes from the IP address, which often points to the network operator.">City often wrong</span>{/if}</td>
 						<td class="muted"><span class="main ellipsis" title="{network(c)}{c.asn ? ` · AS${c.asn}` : ''}">{network(c)}</span></td>
 						<td><span class="main">{dev.main}</span>{#if dev.sub}<span class="sub">{dev.sub}</span>{/if}</td>
 						<td class="muted mono">{c.language ?? '—'}</td>

@@ -17,7 +17,7 @@ export const RANGES = [
 
 export const sinceDays = (days: number, now = Date.now()) => new Date(now - days * 86_400_000).toISOString();
 
-type Period = { from?: string; to?: string; includeBots?: string; folderId?: string; campaignId?: string; linkId?: string; area?: string };
+type Period = { from?: string; to?: string; includeBots?: string; folderId?: string; campaignId?: string; linkId?: string; qrPlaceId?: string; area?: string };
 
 /** Répartition complète d'une dimension, par pages (« See all »). */
 export const getBreakdown = (query: Period & { dimension: string; limit?: number; offset?: number }) =>

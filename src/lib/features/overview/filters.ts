@@ -1,3 +1,4 @@
+import { NETWORK_LABEL } from '#lib/features/links/clickMeta.ts';
 import { RANGES, sinceDays } from './api.ts';
 import { parseArea } from './map/area.ts';
 import type { Overview } from './types.ts';
@@ -18,7 +19,8 @@ export const DIMENSION_LABEL: Record<Dimension, string> = {
 	variant: 'A/B variants',
 	utmSource: 'UTM sources',
 	utmMedium: 'UTM mediums',
-	utmCampaign: 'UTM campaigns'
+	utmCampaign: 'UTM campaigns',
+	cityRisk: 'City reliability'
 };
 
 /** Nom au singulier, pour les filtres actifs. */
@@ -36,8 +38,22 @@ export const FILTER_LABEL: Record<Dimension, string> = {
 	variant: 'Variant',
 	utmSource: 'UTM source',
 	utmMedium: 'UTM medium',
-	utmCampaign: 'UTM campaign'
+	utmCampaign: 'UTM campaign',
+	cityRisk: 'City'
 };
+const CITY_RISK_LABEL: Record<string, string> = { low: 'Fairly reliable', medium: 'Uncertain', high: 'Often wrong' };
+
+/** Valeur d'une dimension telle qu'on la montre. */
+export function valueLabel(dimension: Dimension, value: string): string {
+	if (!value || value === 'unknown') return 'Unknown';
+	if (dimension === 'network') return NETWORK_LABEL[value] ?? value;
+	return dimension === 'cityRisk' ? (CITY_RISK_LABEL[value] ?? value) : value;
+}
+/** Filtres qui tiennent en une valeur, hors dimensions. */
+export type ScopeKey = 'linkId' | 'area' | 'qrPlaceId';
+/** Tout enlever sauf la période, le dossier et la campagne. */
+export const NO_FILTERS = { linkId: '', area: '', qrPlaceId: '', dimensions: {} } satisfies Partial<AnalyticsState>;
+
 const DIMENSIONS = Object.keys(FILTER_LABEL) as Dimension[];
 
 export type AnalyticsState = {
@@ -50,6 +66,8 @@ export type AnalyticsState = {
 	folderId: string;
 	campaignId: string;
 	linkId: string;
+	/** Lieu où un QR code est posé. */
+	qrPlaceId: string;
 	/** Zone dessinée sur la carte (voir map/area.ts) ; vide : partout. */
 	area: string;
 	dimensions: Partial<Record<Dimension, string>>;
@@ -77,6 +95,7 @@ export function parseState(params: Params): AnalyticsState {
 		folderId: params.get('folderId') ?? '',
 		campaignId: params.get('campaignId') ?? '',
 		linkId: params.get('linkId') ?? '',
+		qrPlaceId: params.get('qrPlaceId') ?? '',
 		area: parseArea(params.get('area')).length ? params.get('area')! : '',
 		dimensions
 	};
@@ -94,6 +113,7 @@ export function toSearch(s: AnalyticsState): string {
 			folderId: s.folderId,
 			campaignId: s.campaignId,
 			linkId: s.linkId,
+			qrPlaceId: s.qrPlaceId,
 			area: s.area,
 			...s.dimensions
 		}).filter((e): e is [string, string] => Boolean(e[1]))
@@ -120,6 +140,7 @@ export function toQuery(s: AnalyticsState, now = Date.now()) {
 		folderId: s.folderId || undefined,
 		campaignId: s.campaignId || undefined,
 		linkId: s.linkId || undefined,
+		qrPlaceId: s.qrPlaceId || undefined,
 		area: s.area || undefined,
 		...s.dimensions
 	};

@@ -1791,6 +1791,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Only these short codes, separated by commas (up to 100) */
+                    codes?: string;
                     limit?: number;
                     cursor?: string;
                     status?: "ACTIVE" | "EXPIRED" | "DISABLED" | "BLOCKED";
@@ -1800,6 +1802,8 @@ export interface paths {
                     folderId?: string | "none";
                     /** @description Marketing campaign id */
                     campaignId?: string;
+                    /** @description QR place id */
+                    qrPlaceId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -1820,6 +1824,7 @@ export interface paths {
                                 shortUrl: string;
                                 domain: string | null;
                                 folderId: string | null;
+                                qrPlaceId: string | null;
                                 qrUrl: string;
                                 targetUrl: string;
                                 title: string | null;
@@ -1931,6 +1936,11 @@ export interface paths {
                          * @description Folder of this workspace; null: unfiled
                          */
                         folderId?: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Place where the QR code of this link is displayed
+                         */
+                        qrPlaceId?: string | null;
                         /** Format: date-time */
                         expiresAt?: string;
                         maxClicks?: number;
@@ -1954,6 +1964,7 @@ export interface paths {
                             shortUrl: string;
                             domain: string | null;
                             folderId: string | null;
+                            qrPlaceId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -2078,6 +2089,11 @@ export interface paths {
                              * @description Folder of this workspace; null: unfiled
                              */
                             folderId?: string | null;
+                            /**
+                             * Format: uuid
+                             * @description Place where the QR code of this link is displayed
+                             */
+                            qrPlaceId?: string | null;
                             /** Format: date-time */
                             expiresAt?: string;
                             maxClicks?: number;
@@ -2106,6 +2122,7 @@ export interface paths {
                                     shortUrl: string;
                                     domain: string | null;
                                     folderId: string | null;
+                                    qrPlaceId: string | null;
                                     qrUrl: string;
                                     targetUrl: string;
                                     title: string | null;
@@ -2199,6 +2216,7 @@ export interface paths {
                             shortUrl: string;
                             domain: string | null;
                             folderId: string | null;
+                            qrPlaceId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -2326,6 +2344,11 @@ export interface paths {
                          * @description Folder of this workspace; null: unfiled
                          */
                         folderId?: string | null;
+                        /**
+                         * Format: uuid
+                         * @description Place where the QR code is displayed; null: none
+                         */
+                        qrPlaceId?: string | null;
                         /** Format: date-time */
                         expiresAt?: string | null;
                         maxClicks?: number | null;
@@ -2347,6 +2370,7 @@ export interface paths {
                             shortUrl: string;
                             domain: string | null;
                             folderId: string | null;
+                            qrPlaceId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -2410,6 +2434,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Only these short codes, separated by commas (up to 100) */
+                    codes?: string;
                     status?: "ACTIVE" | "EXPIRED" | "DISABLED" | "BLOCKED";
                     tag?: string;
                     q?: string;
@@ -2417,6 +2443,8 @@ export interface paths {
                     folderId?: string | "none";
                     /** @description Marketing campaign id */
                     campaignId?: string;
+                    /** @description QR place id */
+                    qrPlaceId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -3121,6 +3149,252 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/qr-places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Places with a QR code, with their links and clicks (cursor pagination) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                    q?: string;
+                    /** @description Only these places, separated by commas (up to 100) */
+                    ids?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                latitude: number;
+                                longitude: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                linkCount: number;
+                                clicks: number;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a place */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        latitude: number;
+                        longitude: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            latitude: number;
+                            longitude: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/qr-places/accuracy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How far each IP location database is from the real place of the QR codes (default: last 90 days) */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            from: string;
+                            /** Format: date-time */
+                            to: string;
+                            sources: ("dbip" | "geolite2" | "ip2location" | "ipapi")[];
+                            items: {
+                                /** @description A database, or combined: the position Klio keeps */
+                                source: string;
+                                /** @description all, or a network type */
+                                network: string;
+                                clicks: number;
+                                medianKm: number;
+                                p90Km: number;
+                                /** @description Share of clicks located less than 50 km from the real place */
+                                within50Km: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/qr-places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            latitude: number;
+                            longitude: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a place (its links are kept) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename or move a place */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        latitude?: number;
+                        longitude?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            latitude: number;
+                            longitude: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/click-spikes": {
         parameters: {
             query?: never;
@@ -3511,9 +3785,11 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
                 };
@@ -3639,6 +3915,10 @@ export interface paths {
                                     value: string;
                                     clicks: number;
                                 }[];
+                                cityRisk: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
                             };
                         };
                     };
@@ -3683,12 +3963,14 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
-                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign" | "cityRisk";
                     limit?: number;
                     offset?: number;
                 };
@@ -3706,7 +3988,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign" | "cityRisk";
                             items: {
                                 value: string;
                                 clicks: number;
@@ -3755,12 +4037,14 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
-                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign" | "cityRisk";
                 };
                 header?: never;
                 path?: never;
@@ -3815,12 +4099,14 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
-                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                    dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign" | "cityRisk";
                     limit?: number;
                     offset?: number;
                 };
@@ -3838,7 +4124,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             /** @enum {string} */
-                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign";
+                            dimension: "country" | "city" | "region" | "browser" | "os" | "device" | "refererHost" | "variant" | "language" | "asOrg" | "network" | "utmSource" | "utmMedium" | "utmCampaign" | "cityRisk";
                             totals: {
                                 leads: number;
                                 sales: number;
@@ -3905,9 +4191,11 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
                     limit?: number;
@@ -3936,6 +4224,7 @@ export interface paths {
                             located: number;
                             unlocated: number;
                             hasMore: boolean;
+                            sources: ("dbip" | "geolite2" | "ip2location" | "ipapi")[];
                         };
                     };
                 };
@@ -3979,9 +4268,11 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
                 };
@@ -4038,9 +4329,11 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
                 };
@@ -4097,9 +4390,11 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     folderId?: string;
+                    qrPlaceId?: string;
                     campaignId?: string;
                     linkId?: string;
                     limit?: number;
@@ -4268,6 +4563,10 @@ export interface paths {
                                     value: string;
                                     clicks: number;
                                 }[];
+                                cityRisk: {
+                                    value: string;
+                                    clicks: number;
+                                }[];
                             };
                             conversions: {
                                 totals: {
@@ -4346,6 +4645,11 @@ export interface paths {
                                 countryCode: string | null;
                                 city: string | null;
                                 region: string | null;
+                                /**
+                                 * @description How likely the city is wrong: it comes from the IP address
+                                 * @enum {string|null}
+                                 */
+                                cityRisk: "low" | "medium" | "high" | null;
                                 timezone: string | null;
                                 asn: number | null;
                                 asOrg: string | null;
@@ -4454,9 +4758,11 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    cityRisk?: string;
                     /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
                     area?: string;
                     linkId?: string;
+                    qrPlaceId?: string;
                     folderId?: string;
                     campaignId?: string;
                     includeBots?: string;
@@ -4641,6 +4947,7 @@ export interface paths {
                             shortUrl: string;
                             domain: string | null;
                             folderId: string | null;
+                            qrPlaceId: string | null;
                             qrUrl: string;
                             targetUrl: string;
                             title: string | null;
@@ -6519,6 +6826,7 @@ export interface paths {
                                 shortUrl: string;
                                 domain: string | null;
                                 folderId: string | null;
+                                qrPlaceId: string | null;
                                 qrUrl: string;
                                 targetUrl: string;
                                 title: string | null;

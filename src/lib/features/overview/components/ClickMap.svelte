@@ -6,11 +6,12 @@
 	import { formatInt, formatPercent } from '#lib/utils/format.ts';
 	import countriesUrl from '../map/countries.json?url';
 	import { areaBounds, formatArea, parseArea, type Tool } from '../map/area.ts';
+	import { credits } from '../credits.ts';
 	import { draw } from '../map/draw.ts';
 	import { byCountry, frame, liveAt, located, placeName, type CountryShape, type LngLat, type Place, type Places, type Row } from '../map/places.ts';
 
 	/** Carte des clics. Fond, villes et polices viennent de la console : aucune requête vers un service de cartes. */
-	let { data, country, city, onselect, live = null, focus = null, onshapes, area = '', tool = null, onarea, view = 'circles', page = false }: {
+	let { data, country, city, onselect, live = null, focus = null, onshapes, area = '', tool = null, onarea, view = 'circles', page = false, spots = [] }: {
 		data: Places;
 		/** Pays et ville filtrés sur la page : la carte s'y place. */
 		country?: string;
@@ -28,6 +29,8 @@
 		view?: 'circles' | 'heat';
 		/** Carte en pleine page. */
 		page?: boolean;
+		/** Endroits réels des QR codes. */
+		spots?: { name: string; latitude: number; longitude: number }[];
 	} = $props();
 	const following = $derived(live !== null);
 	const PULSE_MS = 4_000;
@@ -55,7 +58,7 @@
 			if (gone) return;
 			// Le fichier donne [latitude, longitude].
 			const shapes = new Map(outlines.features.flatMap(({ properties: p }) => (p.code ? [[p.code, { center: [p.center[1], p.center[0]] as LngLat, bbox: p.bbox }] as const] : [])));
-			map = tools.createMap(box, outlines, page);
+			map = tools.createMap(box, outlines, page, credits(data.sources));
 			map.getCanvas().setAttribute('aria-label', 'Interactive map: arrow keys to move, + and - to zoom');
 			await map.once('load');
 			if (gone) return;
@@ -149,6 +152,13 @@
 		});
 	});
 
+	$effect(() => {
+		if (!gl) return;
+		(gl.map.getSource('qr') as GeoJSONSource).setData({
+			type: 'FeatureCollection',
+			features: spots.map((s) => ({ type: 'Feature', properties: { name: s.name }, geometry: { type: 'Point', coordinates: [s.longitude, s.latitude] } }))
+		});
+	});
 	$effect(() => {
 		if (gl) gl.tools.setView(gl.map, view);
 	});

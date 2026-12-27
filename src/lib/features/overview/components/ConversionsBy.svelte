@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { NETWORK_LABEL } from '#lib/features/links/clickMeta.ts';
+	import { valueLabel } from '../filters.ts';
 	import { formatInt, formatMoney, formatPercent } from '#lib/utils/format.ts';
 	import type { Dimension } from '../filters.ts';
 	import type { ConversionRow } from '../types.ts';
 
 	/** Sources classées par ventes, puis prospects. `href` : page filtrée sur la valeur. */
 	let { rows, dimension, href }: { rows: ConversionRow[]; dimension: Dimension; href: (value: string) => string } = $props();
-	const name = (v: string) => (v === 'unknown' ? 'Unknown' : dimension === 'network' ? (NETWORK_LABEL[v] ?? v) : v);
+	const name = (v: string) => valueLabel(dimension, v);
 	// Une vente peut venir d'un clic d'avant la période : pas de taux au-delà de 100 %.
 	const rate = (r: ConversionRow) => (r.clicks && r.sales <= r.clicks ? formatPercent(r.sales / r.clicks) : '—');
 </script>

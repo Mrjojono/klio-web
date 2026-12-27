@@ -22,6 +22,7 @@ export const FIELD: Record<string, string> = {
 	securityMode: 'Click protection',
 	domainHost: 'Domain',
 	folderId: 'Folder',
+	qrPlaceId: 'QR place',
 	expiresAt: 'Expiry',
 	maxClicks: 'Max clicks',
 	status: 'Status',

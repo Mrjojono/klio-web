@@ -30,6 +30,7 @@ function style(countries: FeatureCollection, css: (token: string) => string): St
 			places: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 26, clusterMaxZoom: 7, clusterProperties: { clicks: ['+', ['get', 'clicks']] } },
 			spots: { type: 'geojson', data: EMPTY },
 			area: { type: 'geojson', data: EMPTY },
+			qr: { type: 'geojson', data: EMPTY },
 			focus: { type: 'geojson', data: EMPTY }
 		},
 		layers: [
@@ -69,6 +70,12 @@ function style(countries: FeatureCollection, css: (token: string) => string): St
 				layout: { 'text-field': ['number-format', ['get', 'point_count'], { locale: 'en' }], 'text-font': FONT, 'text-size': 11, 'text-allow-overlap': true },
 				paint: { 'text-color': surface }
 			},
+			{ id: 'qr', type: 'circle', source: 'qr', paint: { 'circle-radius': 5, 'circle-color': css('--teal'), 'circle-stroke-color': surface, 'circle-stroke-width': 2 } },
+			{
+				id: 'qr-names', type: 'symbol', source: 'qr', minzoom: 4,
+				layout: { 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.8] },
+				paint: { 'text-color': css('--ink'), 'text-halo-color': surface, 'text-halo-width': 1.5 }
+			},
 			{ id: 'focus', type: 'circle', source: 'focus', paint: { 'circle-radius': 16, 'circle-color': 'transparent', 'circle-stroke-color': css('--ink'), 'circle-stroke-width': 2 } }
 		]
 	};
@@ -78,7 +85,7 @@ function style(countries: FeatureCollection, css: (token: string) => string): St
 export const HEAT = ['#c5d6d4', '#3f5a5c'] as const;
 
 /** `page` : la carte occupe tout l'écran ; la molette zoome alors sans touche. */
-export function createMap(container: HTMLElement, countries: FeatureCollection, page = false) {
+export function createMap(container: HTMLElement, countries: FeatureCollection, page = false, credits: string[] = []) {
 	setWorkerUrl(new URL(workerUrl, location.href).href);
 	const css = (token: string) => getComputedStyle(container).getPropertyValue(token).trim();
 	const map = new GlMap({
@@ -101,7 +108,7 @@ export function createMap(container: HTMLElement, countries: FeatureCollection, 
 	map.addControl(
 		new AttributionControl({
 			compact: false,
-			customAttribution: ['<a href="https://maplibre.org" target="_blank" rel="noreferrer">MapLibre</a>', 'Natural Earth', '<a href="https://db-ip.com" target="_blank" rel="noreferrer">IP geolocation by DB-IP</a>']
+			customAttribution: ['<a href="https://maplibre.org" target="_blank" rel="noreferrer">MapLibre</a>', 'Natural Earth', ...credits]
 		})
 	);
 	map.on('projectiontransition', () => {

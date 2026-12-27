@@ -6,7 +6,7 @@ const CLICKS = [
 	...Array(25).fill({ country: 'France', device: 'desktop', refererHost: 'unknown', utmCampaign: 'unknown' }),
 	...Array(15).fill({ country: 'Togo', device: 'mobile', refererHost: 'unknown', utmCampaign: 'unknown' })
 ] as Record<string, string>[];
-const DIMENSIONS = ['country', 'city', 'region', 'browser', 'os', 'device', 'refererHost', 'variant', 'language', 'asOrg', 'network', 'utmSource', 'utmMedium', 'utmCampaign'];
+const DIMENSIONS = ['country', 'city', 'region', 'browser', 'os', 'device', 'refererHost', 'variant', 'language', 'asOrg', 'network', 'utmSource', 'utmMedium', 'utmCampaign', 'cityRisk'];
 
 const PLACES: Record<string, object> = {
 	France: { countryCode: 'FR', country: 'France', city: null, latitude: null, longitude: null },
@@ -17,7 +17,7 @@ async function fakeClicks(page: Page) {
 	await page.route((u) => u.pathname === '/api/analytics/places', (route) => {
 		const only = new URL(route.request().url()).searchParams.get('country');
 		const places = Object.entries(PLACES).filter(([c]) => !only || c === only).map(([c, p]) => ({ ...p, clicks: CLICKS.filter((k) => k.country === c).length }));
-		return route.fulfill({ json: { places, located: places.reduce((n, p) => n + p.clicks, 0), unlocated: 3, hasMore: false } });
+		return route.fulfill({ json: { places, located: places.reduce((n, p) => n + p.clicks, 0), unlocated: 3, hasMore: false, sources: ['dbip'] } });
 	});
 	await page.route((u) => u.pathname === '/api/overview', (route) => {
 		const q = new URL(route.request().url()).searchParams;

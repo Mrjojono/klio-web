@@ -25,8 +25,8 @@
 	const current = $derived(isCurrent(filters));
 	const live = liveClicks(() => {
 		if (!follow || !current) return null;
-		const { includeBots, folderId, campaignId, linkId, area, dimensions } = filters;
-		return { includeBots: String(includeBots), folderId, campaignId, linkId, area, ...dimensions };
+		const { includeBots, folderId, campaignId, linkId, qrPlaceId, area, dimensions } = filters;
+		return { includeBots: String(includeBots), folderId, campaignId, linkId, qrPlaceId, area, ...dimensions };
 	});
 	const latest = $derived(live.items[0]);
 </script>

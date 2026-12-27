@@ -43,6 +43,10 @@
 	function selectPlace({ country, city }: Places['places'][number]) {
 		if (country) update({ dimensions: { ...filters.dimensions, country, ...(city ? { city } : {}) } });
 	}
+	function wholeWorld() {
+		const { country: _country, region: _region, city: _city, ...dimensions } = filters.dimensions;
+		update({ dimensions });
+	}
 	function remove(key: Dimension | 'linkId') {
 		if (key === 'linkId') return update({ linkId: '' });
 		const dimensions = { ...filters.dimensions };
@@ -58,7 +62,7 @@
 	];
 </script>
 
-<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row or map circle to filter the whole page.">
+<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row, country or city to filter the whole page.">
 	{#snippet actions()}<Button variant="secondary" href="/analytics/report?{toSearch(filters)}">Report</Button>{/snippet}
 </PageHeader>
 
@@ -81,7 +85,7 @@
 				Long period: figures come from daily totals, updated every few minutes. Unique visitors are estimated, usually within about 2%.
 			</p>
 		{/if}
-		<MapCard {filters} onselect={selectPlace} />
+		<MapCard {filters} onselect={selectPlace} onworld={wholeWorld} />
 		<div class="grid">
 			{#each PANELS as p (p.title)}
 				<BreakdownPanel title={p.title} tabs={p.tabs} {data} {filters} onfilter={toggle} />

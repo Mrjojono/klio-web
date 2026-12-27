@@ -820,6 +820,7 @@ export interface paths {
                                     hosting: string[];
                                     mobile: string[];
                                 };
+                                passwordWords: string[];
                                 scores: {
                                     [key: string]: number;
                                 };
@@ -916,6 +917,7 @@ export interface paths {
                                     hosting: string[];
                                     mobile: string[];
                                 };
+                                passwordWords: string[];
                                 scores: {
                                     [key: string]: number;
                                 };
@@ -982,6 +984,7 @@ export interface paths {
                             hosting: string[];
                             mobile: string[];
                         };
+                        passwordWords?: string[];
                         scores: {
                             tld_swap: number;
                             homograph: number;
@@ -1041,6 +1044,7 @@ export interface paths {
                                     hosting: string[];
                                     mobile: string[];
                                 };
+                                passwordWords: string[];
                                 scores: {
                                     [key: string]: number;
                                 };

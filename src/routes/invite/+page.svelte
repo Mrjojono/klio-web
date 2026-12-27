@@ -38,7 +38,7 @@
 			type="password"
 			autocomplete={hasAccount ? 'current-password' : 'new-password'}
 			minlength={hasAccount ? undefined : 10}
-			hint={hasAccount ? undefined : 'At least 10 characters.'}
+			hint={hasAccount ? undefined : 'At least 10 characters, not a common word with digits added.'}
 			required
 			bind:value={password}
 		/>

@@ -17,7 +17,7 @@
 		onchange(await updateLink(link.code, { status: link.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' }))
 	);
 	const remove = action(async () => {
-		if (!confirm(`Delete /${link.code}? Its clicks and statistics are deleted too.`)) return;
+		if (!confirm(`Delete /${link.code}? Its clicks and statistics are deleted too. The address stays reserved for this workspace.`)) return;
 		await deleteLink(link.code);
 		await goto('/links');
 	});

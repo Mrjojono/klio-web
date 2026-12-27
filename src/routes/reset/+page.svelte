@@ -26,7 +26,7 @@
 	{#if !token}
 		<Notice>This reset link is incomplete. Ask for a new one.</Notice>
 	{:else}
-		<TextField label="New password" type="password" autocomplete="new-password" minlength={10} hint="At least 10 characters. Your other sessions will be signed out." required bind:value={password} />
+		<TextField label="New password" type="password" autocomplete="new-password" minlength={10} hint="At least 10 characters, not a common word with digits added. Your other sessions will be signed out." required bind:value={password} />
 		{#if reset.error}
 			<Notice>{reset.error.status === 404 ? 'This link has expired or was already used.' : reset.error.message}</Notice>
 		{/if}

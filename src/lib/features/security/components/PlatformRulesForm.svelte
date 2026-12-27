@@ -31,6 +31,7 @@
 		shorteners: listToText(rules.platform.shorteners),
 		hosting: listToText(rules.platform.networks.hosting),
 		mobile: listToText(rules.platform.networks.mobile),
+		passwordWords: listToText(rules.platform.passwordWords),
 		confusables: confusablesToText(rules.platform.confusables),
 		scores: numbers(rules.platform.scores),
 		limits: numbers(rules.platform.limits)
@@ -71,6 +72,7 @@
 			riskySuffixes: textToList(form.riskySuffixes),
 			shorteners: textToList(form.shorteners),
 			networks: { hosting: textToLines(form.hosting), mobile: textToLines(form.mobile) },
+			passwordWords: textToList(form.passwordWords),
 			confusables: confusables.value,
 			scores,
 			limits
@@ -109,6 +111,17 @@
 			/>
 			<TextArea label="Mobile networks" mono rows={8} hint="Parts of network names." disabled={!editable} bind:value={form.mobile} />
 		</div>
+		<details class="more">
+			<summary>Common passwords</summary>
+			<TextArea
+				label="Common passwords"
+				mono
+				rows={8}
+				hint="Words refused as the base of an account password, even with digits or symbols added. Letters only."
+				disabled={!editable}
+				bind:value={form.passwordWords}
+			/>
+		</details>
 		<details class="more">
 			<summary>Look-alike characters</summary>
 			<TextArea

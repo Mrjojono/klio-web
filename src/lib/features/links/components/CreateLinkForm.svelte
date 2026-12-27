@@ -30,13 +30,21 @@
 		if (link) oncreated(link);
 	}
 
+	/** « monsite.com » devient une adresse complète au lieu d'être refusé. */
+	function addScheme(event?: Event) {
+		const value = targetUrl.trim();
+		if (value && !/^[a-z][a-z0-9+.-]*:/i.test(value) && /^[^\s/]+\.[^\s]+$/.test(value)) targetUrl = `https://${value}`;
+			// Écrit aussi dans le champ : sur Entrée, le navigateur valide avant la mise à jour de la vue.
+			if (event?.target instanceof HTMLInputElement) event.target.value = targetUrl;
+	}
+
 	async function paste() {
 		targetUrl = (await navigator.clipboard.readText()).trim();
 	}
 </script>
 
 <form onsubmit={submit}>
-	<TextField label="Destination URL" type="url" required placeholder="https://example.com/very/long/link" bind:value={targetUrl}>
+	<TextField label="Destination URL" type="url" required placeholder="https://example.com/very/long/link" bind:value={targetUrl} onblur={addScheme} onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && addScheme(e)}>
 		{#snippet end()}
 			<Button type="button" variant="ghost" onclick={paste}><Icon name="copy" size={15} /> Paste</Button>
 		{/snippet}

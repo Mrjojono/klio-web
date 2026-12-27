@@ -43,7 +43,12 @@
 	function selectPlace({ country, city }: Places['places'][number]) {
 		if (country) update({ dimensions: { ...filters.dimensions, country, ...(city ? { city } : {}) } });
 	}
-	function remove(key: Dimension | 'linkId') {
+	function wholeWorld() {
+		const { country: _country, region: _region, city: _city, ...dimensions } = filters.dimensions;
+		update({ dimensions });
+	}
+	function remove(key: Dimension | 'linkId' | 'area') {
+		if (key === 'area') return update({ area: '' });
 		if (key === 'linkId') return update({ linkId: '' });
 		const dimensions = { ...filters.dimensions };
 		delete dimensions[key];
@@ -58,7 +63,7 @@
 	];
 </script>
 
-<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row or map circle to filter the whole page.">
+<PageHeader title="Analytics" subtitle="Clicks across all your links. Click any row, country or city to filter the whole page.">
 	{#snippet actions()}<Button variant="secondary" href="/analytics/report?{toSearch(filters)}">Report</Button>{/snippet}
 </PageHeader>
 
@@ -67,7 +72,7 @@
 	<ScopeFilter bind:folderId={() => filters.folderId, (v) => update({ folderId: v })} bind:campaignId={() => filters.campaignId, (v) => update({ campaignId: v })} />
 	<Checkbox label="Include bots" bind:checked={() => filters.includeBots, (v) => update({ includeBots: v })} />
 </div>
-<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update({ linkId: '', dimensions: {} })} />
+<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update({ linkId: '', area: '', dimensions: {} })} />
 
 {#if overview.error}
 	<Notice title="Could not load analytics">{overview.error.message}</Notice>
@@ -81,7 +86,7 @@
 				Long period: figures come from daily totals, updated every few minutes. Unique visitors are estimated, usually within about 2%.
 			</p>
 		{/if}
-		<MapCard {filters} onselect={selectPlace} />
+		<MapCard {filters} onselect={selectPlace} onworld={wholeWorld} />
 		<div class="grid">
 			{#each PANELS as p (p.title)}
 				<BreakdownPanel title={p.title} tabs={p.tabs} {data} {filters} onfilter={toggle} />

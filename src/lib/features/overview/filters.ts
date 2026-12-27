@@ -1,4 +1,5 @@
 import { RANGES, sinceDays } from './api.ts';
+import { parseArea } from './map/area.ts';
 import type { Overview } from './types.ts';
 
 export type Dimension = keyof Overview['breakdowns'];
@@ -49,6 +50,8 @@ export type AnalyticsState = {
 	folderId: string;
 	campaignId: string;
 	linkId: string;
+	/** Zone dessinée sur la carte (voir map/area.ts) ; vide : partout. */
+	area: string;
 	dimensions: Partial<Record<Dimension, string>>;
 };
 
@@ -74,6 +77,7 @@ export function parseState(params: Params): AnalyticsState {
 		folderId: params.get('folderId') ?? '',
 		campaignId: params.get('campaignId') ?? '',
 		linkId: params.get('linkId') ?? '',
+		area: parseArea(params.get('area')).length ? params.get('area')! : '',
 		dimensions
 	};
 }
@@ -90,6 +94,7 @@ export function toSearch(s: AnalyticsState): string {
 			folderId: s.folderId,
 			campaignId: s.campaignId,
 			linkId: s.linkId,
+			area: s.area,
 			...s.dimensions
 		}).filter((e): e is [string, string] => Boolean(e[1]))
 	).toString();
@@ -115,6 +120,7 @@ export function toQuery(s: AnalyticsState, now = Date.now()) {
 		folderId: s.folderId || undefined,
 		campaignId: s.campaignId || undefined,
 		linkId: s.linkId || undefined,
+		area: s.area || undefined,
 		...s.dimensions
 	};
 }

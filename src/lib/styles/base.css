@@ -38,6 +38,18 @@ textarea {
 .muted {
 	color: var(--muted);
 }
+/* Dans un fil d'Ariane, un lien se reconnaît autrement que par sa couleur. */
+.crumbs a {
+  text-decoration: underline;
+}
+
+/* Cible tactile d'au moins 24 px. */
+a.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;

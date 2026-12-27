@@ -133,6 +133,7 @@
 	.mode input { position: absolute; opacity: 0; pointer-events: none; }
 	.mode:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 	.mode:has(input:disabled) { cursor: default; }
+	.mode.on .muted { color: var(--ink-soft); }
 	.head { display: flex; }
 	.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 	.note { margin: 12px 0 0; font-size: 13px; }

@@ -4,6 +4,8 @@
 	let { title, subtitle, actions }: { title: string; subtitle?: string; actions?: Snippet } = $props();
 </script>
 
+<svelte:head><title>{title} · Klio</title></svelte:head>
+
 <header>
 	<div>
 		<h1>{title}</h1>

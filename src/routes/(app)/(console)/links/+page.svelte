@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { session } from '#lib/features/auth/session.svelte.ts';
+	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { listLinks } from '#lib/features/links/api.ts';
 	import LinksTable from '#lib/features/links/components/LinksTable.svelte';
@@ -22,9 +23,9 @@
 
 	// Filtres initiaux depuis l'URL (liens partagés, « voir les liens » d'un dossier ou d'une campagne).
 	const params = page.url.searchParams;
-	let search = $state('');
+	let search = $state(params.get('q') ?? '');
 	let tagInput = $state(params.get('tag') ?? '');
-	let status = $state<LinkStatus | ''>('');
+	let status = $state<LinkStatus | ''>((params.get('status') as LinkStatus | null) ?? '');
 	let folderId = $state(params.get('folderId') ?? '');
 	let campaignId = $state(params.get('campaignId') ?? '');
 
@@ -55,6 +56,13 @@
 	const links = paged((cursor) => listLinks({ ...filters, cursor }));
 	const exportHref = $derived(linksCsvUrl(filters));
 
+	// Les filtres restent dans l'adresse : recharger ou partager la page les conserve.
+	$effect(() => {
+		const query = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1]))).toString();
+		const url = query ? `?${query}` : location.pathname;
+		if (location.search !== (query ? `?${query}` : '')) replaceState(url, {});
+	});
+
 	function clear() {
 		search = tagInput = status = folderId = campaignId = '';
 	}
@@ -82,7 +90,12 @@
 	{#if filtered}<Button variant="ghost" size="sm" onclick={clear}>Clear filters</Button>{/if}
 </div>
 
-{#if links.error}<Notice title="Could not load links">{links.error.message}</Notice>{/if}
+{#if links.error}
+	<Notice title="Could not load links">
+		{links.error.message}
+		<span><Button variant="secondary" size="sm" onclick={links.reload}>Try again</Button></span>
+	</Notice>
+{/if}
 
 {#if !links.error || links.items.length}
 <Card padded={false}>

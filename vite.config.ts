@@ -17,7 +17,20 @@ export default defineConfig(({ mode }) => {
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
 				// Console = application monopage ; en production, servie derrière le même domaine que l'API.
-				adapter: adapter({ fallback: '200.html' })
+				adapter: adapter({ fallback: '200.html' }),
+				// Posée en balise meta dans la page construite ; les scripts de SvelteKit y sont hachés.
+				// Images en https: et http: : les QR codes et aperçus viennent d'autres origines.
+				csp: {
+					mode: 'hash',
+					directives: {
+						'default-src': ['self'],
+						'script-src': ['self'],
+						'style-src': ['self', 'unsafe-inline'],
+						'img-src': ['self', 'data:', 'blob:', 'https:', 'http:'],
+						'object-src': ['none'],
+						'base-uri': ['none']
+					}
+				}
 			})
 		],
 		server: { proxy: { '/api': KLIO_API_URL, '/docs': KLIO_API_URL, '/verify/': KLIO_API_URL } }

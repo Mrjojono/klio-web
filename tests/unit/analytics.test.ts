@@ -1,6 +1,7 @@
+import { areaKm2, circle, distanceKm, formatArea, MAX_POINTS, parseArea, sample } from '#lib/features/overview/map/area.ts';
 import { describe, expect, it } from 'bun:test';
 import { filterHref, isCurrent, parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
-import { liveAt, placeName, radiusFor, toMarkers } from '#lib/features/overview/map/places.ts';
+import { byCountry, cityShare, frame, liveAt, located, placeName, rows, type CountryShape } from '#lib/features/overview/map/places.ts';
 import { spikesByBucket } from '#lib/features/overview/spikes.ts';
 
 const parse = (search: string) => parseState(new URLSearchParams(search));
@@ -57,23 +58,59 @@ describe('map outlines', () => {
 	});
 });
 
-describe('map markers', () => {
-	const place = (clicks: number, extra = {}) => ({ countryCode: 'FR', country: 'France', city: null, latitude: null, longitude: null, clicks, ...extra });
-	const centers = new Map<string, [number, number]>([['FR', [46.6, 2.5]]]);
-	it('puts a known city at its position, a country alone at its center, the largest below', () => {
-		const markers = toMarkers([place(1), place(9, { city: 'Paris', latitude: 48.9, longitude: 2.4 })], centers);
-		expect(markers.map((m) => [m.at, m.countryOnly])).toEqual([[[48.9, 2.4], false], [[46.6, 2.5], true]]);
+describe('map area', () => {
+	const box: [number, number][] = [[-1, 5], [2, 5], [2, 7], [-1, 7]];
+	it('goes to the address and back, refuses anything else', () => {
+		expect(formatArea(box)).toBe('-1,5;2,5;2,7;-1,7');
+		expect(parseArea(formatArea(box))).toEqual(box);
+		expect(formatArea([[190.123, 99], [0, 0], [0, 0], [1, 1]])).toBe('180,85;0,0;1,1');
+		for (const bad of [null, '', '1,1;2,2', 'a,b;1,1;2,2']) expect(parseArea(bad)).toEqual([]);
+		expect(parseState(new URLSearchParams('area=1,1;2')).area).toBe('');
+		expect(parseState(new URLSearchParams(toSearch({ ...parseState(new URLSearchParams()), area: formatArea(box) }))).area).toBe(formatArea(box));
 	});
-	it('accepts coordinates equal to zero, drops an unknown country', () => {
-		expect(toMarkers([place(1, { latitude: 0, longitude: 0 })], centers)[0]!.at).toEqual([0, 0]);
-		expect(toMarkers([place(1, { countryCode: 'ZZ' })], centers)).toEqual([]);
+	it('measures the ground', () => {
+		expect(distanceKm([2.35, 48.85], [4.85, 45.75])).toBeCloseTo(392, -1);
+		const km = 100;
+		expect(circle([1.2, 6.1], km).every((p) => Math.abs(distanceKm([1.2, 6.1], p) - km) < 0.01)).toBe(true);
+		expect(areaKm2(circle([1.2, 6.1], km)) / (Math.PI * km ** 2)).toBeCloseTo(1, 1);
+	});
+	it('keeps a freehand line within the API limit', () => {
+		expect(sample(Array.from({ length: 900 }, (_, i) => i)).length).toBeLessThanOrEqual(MAX_POINTS);
+	});
+});
+
+describe('map places', () => {
+	const place = (clicks: number, extra = {}) => ({ countryCode: 'FR', country: 'France', city: null, latitude: null, longitude: null, clicks, ...extra });
+	const paris = place(9, { city: 'Paris', latitude: 48.9, longitude: 2.4 });
+	const togo = place(4, { countryCode: 'TG', country: 'Togo' });
+	const shapes = new Map<string, CountryShape>([
+		['FR', { center: [2.5, 46.6], bbox: [-5, 42, 8, 51] }],
+		['TG', { center: [1, 8.5], bbox: [0, 6, 2, 11] }]
+	]);
+	it('adds up the cities of a country, the largest first', () => {
+		expect(byCountry([togo, place(1), paris]).map((p) => [p.country, p.clicks, p.city])).toEqual([['France', 10, null], ['Togo', 4, null]]);
+	});
+	it('puts a circle only where the position is known, zero included', () => {
+		expect(located([place(1), paris]).map((p) => [p.id, p.at])).toEqual([[1, [2.4, 48.9]]]);
+		expect(located([place(1, { latitude: 0, longitude: 0 })])[0]!.at).toEqual([0, 0]);
+	});
+	it('lists countries, then the cities of the chosen one', () => {
+		expect(rows([paris, togo], undefined, shapes).map((r) => [r.label, r.at])).toEqual([['France', [2.5, 46.6]], ['Togo', [1, 8.5]]]);
+		expect(rows([place(1), paris], 'France', shapes).map((r) => [r.label, r.clicks, r.at])).toEqual([['Paris', 9, [2.4, 48.9]], ['City unknown', 1, null]]);
+	});
+	it('frames the countries that have clicks', () => {
+		expect(frame(['FR', 'TG', 'ZZ', null], shapes)).toEqual([-5, 6, 8, 51]);
+		expect(frame(['ZZ'], shapes)).toBeNull();
+	});
+	it('says how many clicks have a city', () => {
+		expect(cityShare([paris, place(1)])).toBe(0.9);
+		expect(cityShare([])).toBe(0);
 	});
 	it('lights a live click at its position, else at the center of its country', () => {
-		expect(liveAt({ position: { latitude: 0, longitude: 1.2 }, click: { countryCode: 'FR' } }, centers)).toEqual([0, 1.2]);
-		expect(liveAt({ position: null, click: { countryCode: 'FR' } }, centers)).toEqual([46.6, 2.5]);
-		expect(liveAt({ position: null, click: { countryCode: null } }, centers)).toBeNull();
+		expect(liveAt({ position: { latitude: 0, longitude: 1.2 }, click: { countryCode: 'FR' } }, shapes)).toEqual([1.2, 0]);
+		expect(liveAt({ position: null, click: { countryCode: 'FR' } }, shapes)).toEqual([2.5, 46.6]);
+		expect(liveAt({ position: null, click: { countryCode: null } }, shapes)).toBeNull();
 	});
-	it('scales the area, not the radius', () => expect(radiusFor(25, 100)).toBe(14));
 	it('names a place', () => {
 		expect(placeName(place(1, { city: 'Paris' }))).toBe('Paris, France');
 		expect(placeName(place(1))).toBe('France');

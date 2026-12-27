@@ -4,15 +4,18 @@
 	import type { Overview } from '../types.ts';
 
 	let { data, period }: { data: Overview; period: string } = $props();
+
+	// Sans période précédente, pas de pourcentage : on le dit au lieu d'un « vs » sans chiffre.
+	const compare = (now: number, before: number) => (formatDelta(now, before) ? period : 'No earlier clicks to compare');
 </script>
 
 <div class="kpis">
-	<StatTile label="Clicks" value={formatCompact(data.summary.clicks)} delta={formatDelta(data.summary.clicks, data.previous.clicks)} hint={period} />
+	<StatTile label="Clicks" value={formatCompact(data.summary.clicks)} delta={formatDelta(data.summary.clicks, data.previous.clicks)} hint={compare(data.summary.clicks, data.previous.clicks)} />
 	<StatTile
 		label="Visitors"
 		value={formatCompact(data.summary.uniqueVisitors)}
 		delta={formatDelta(data.summary.uniqueVisitors, data.previous.uniqueVisitors)}
-		hint={period}
+		hint={compare(data.summary.uniqueVisitors, data.previous.uniqueVisitors)}
 	/>
 	<StatTile label="Active links" value={formatInt(data.links.active)} hint="of {formatInt(data.links.total)} links" />
 	<StatTile label="Bot clicks filtered" value={formatCompact(data.summary.botClicks)} hint="not counted" />

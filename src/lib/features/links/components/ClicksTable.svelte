@@ -19,7 +19,8 @@
 {#if clicks.error}
 	<p class="muted pad">{clicks.error.message}</p>
 {:else if clicks.items.length}
-	<div class="scroll">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div class="scroll" tabindex="0" role="region" aria-label="Recent clicks">
 		<table class="table">
 			<thead><tr><th>When</th><th>Where</th><th>Network</th><th>Device</th><th>Language</th><th>Source</th></tr></thead>
 			<tbody>

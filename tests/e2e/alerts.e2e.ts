@@ -58,7 +58,8 @@ test('webhooks: failing ones are listed, and the alert threshold is saved', asyn
 
 test('workspace webhooks: add, show the secret once, turn off, delete', async ({ page }) => {
 	await page.goto('/webhooks');
-	await page.getByLabel('Endpoint URL').fill('https://example.com/hooks/klio-e2e');
+	// Adresse IP : pas de résolution DNS, donc aucun appel vers l'extérieur.
+	await page.getByLabel('Endpoint URL').fill('https://93.184.215.14/hooks/klio-e2e');
 	await page.getByRole('button', { name: 'Add webhook' }).click();
 	await expect(page.getByText('Signing secret, shown only once')).toBeVisible();
 	const row = page.getByRole('listitem').filter({ hasText: 'hooks/klio-e2e' });

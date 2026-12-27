@@ -17,4 +17,10 @@ export const acceptInvitation = (body: AcceptInput) => unwrap(api.POST('/api/aut
 export const changePassword = (currentPassword: string, newPassword: string) =>
 	unwrap(api.POST('/api/auth/password', { body: { currentPassword, newPassword } }));
 
+export const forgotPassword = (email: string) =>
+	unwrap(api.POST('/api/auth/password/forgot', { body: { email } }));
+
+export const resetPassword = (token: string, password: string) =>
+	unwrap(api.POST('/api/auth/password/reset', { body: { token, password } }));
+
 export const logout = () => unwrap(api.POST('/api/auth/logout'));

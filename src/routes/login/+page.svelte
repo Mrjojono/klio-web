@@ -29,9 +29,12 @@
 
 	$effect(() => {
 		// Mode ouvert ou session déjà valide : rien à demander.
-		if (status.data === 'authenticated') done();
+		// En mode ouvert sans aucun compte, on reste : c'est ici qu'on crée le premier.
+		if (status.data === 'authenticated' && !session.setupRequired) done();
 	});
 </script>
+
+<svelte:head><title>Sign in · Klio</title></svelte:head>
 
 {#if session.setupRequired}
 	<SetupForm ondone={done} />
@@ -48,6 +51,7 @@
 		{/if}
 		<Button type="submit" size="lg" loading={login.pending}>Sign in</Button>
 		{#snippet footer()}
+			{#if !useKey}<span><a href="/forgot">Forgot your password?</a></span>{/if}
 			{#if session.signupEnabled}<span>New here? <a href="/signup">Create an account</a></span>{/if}
 			<span><button type="button" class="link" onclick={() => (useKey = !useKey)}>{useKey ? 'Sign in with e-mail' : 'Use the admin API key'}</button></span>
 		{/snippet}

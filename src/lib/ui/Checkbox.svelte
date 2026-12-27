@@ -6,10 +6,10 @@
 	const fieldId = $derived(id ?? `c-${label.toLowerCase().replace(/\W+/g, '-')}`);
 </script>
 
-<div class="flex items-start gap-2.5">
+<div class="flex min-h-6 items-start gap-2.5">
 	<UiCheckbox id={fieldId} bind:checked {disabled} onCheckedChange={(v) => onchange?.(v)} class="mt-0.5" />
 	<div class="flex flex-col gap-0.5">
-		<Label for={fieldId} class="cursor-pointer text-sm font-normal">{label}</Label>
+		<Label for={fieldId} class="min-h-6 cursor-pointer text-sm font-normal">{label}</Label>
 		{#if hint}<span class="text-xs text-muted-foreground">{hint}</span>{/if}
 	</div>
 </div>

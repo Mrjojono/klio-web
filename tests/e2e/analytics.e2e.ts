@@ -69,7 +69,7 @@ test('clicking rows filters the whole page, and the address keeps the filters', 
 	await expect(page.getByRole('button', { name: /^winter/ })).toContainText('100.0%');
 	await expect(page.getByRole('region', { name: 'Sources' }).getByRole('link', { name: 'Export CSV' })).toHaveAttribute('href', /dimension=utmCampaign/);
 
-	await page.getByRole('button', { name: 'Show only /promo' }).click();
+	await page.getByRole('button', { name: 'Filter by /promo' }).click();
 	await expect(page.getByRole('button', { name: 'Remove filter Link: /promo' })).toBeVisible();
 	await page.goBack();
 	await expect(page.getByRole('button', { name: /Remove filter Link/ })).toHaveCount(0);

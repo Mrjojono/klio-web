@@ -51,6 +51,6 @@
 	.dest .ellipsis { display: block; }
 	.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 	.tag { font: inherit; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-soft); }
-	button.tag { cursor: pointer; }
+	button.tag { cursor: pointer; min-height: 24px; min-width: 24px; }
 	button.tag:hover { border-color: var(--teal); color: var(--teal); }
 </style>

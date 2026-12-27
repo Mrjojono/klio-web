@@ -31,6 +31,8 @@
 	const verifyUrl = (shortUrl: string) => `${new URL(shortUrl).origin}/verify/${code}`;
 </script>
 
+<svelte:head><title>/{code} · Klio</title></svelte:head>
+
 <nav class="crumbs muted"><a href="/links">Links</a> / <span class="mono">/{code}</span></nav>
 
 {#if link.error}
@@ -92,6 +94,14 @@
 		</div>
 	{/if}
 
+	<Card title="Settings"><LinkSettings link={l} onsaved={link.set} /></Card>
+	<div class="grid2">
+		<Card title="Marketing campaigns"><LinkCampaigns {code} /></Card>
+		<Card title="History"><LinkHistory linkId={l.id} /></Card>
+	</div>
+	{#if session.canEdit || l.routing}<Card title="Routing"><RoutingEditor link={l} onsaved={link.set} /></Card>{/if}
+	{#if session.canEdit || l.webhookConfigured}<Card title="Webhook"><WebhookCard link={l} onchange={link.set} /></Card>{/if}
+
 	<Card title="Live"><LiveClicks {code} /></Card>
 
 	<Card title="Recent clicks" padded={false}>
@@ -100,14 +110,6 @@
 		{/snippet}
 		<ClicksTable {code} />
 	</Card>
-
-	<Card title="Settings"><LinkSettings link={l} onsaved={link.set} /></Card>
-	<div class="grid2">
-		<Card title="Marketing campaigns"><LinkCampaigns {code} /></Card>
-		<Card title="History"><LinkHistory linkId={l.id} /></Card>
-	</div>
-	{#if session.canEdit || l.routing}<Card title="Routing"><RoutingEditor link={l} onsaved={link.set} /></Card>{/if}
-	{#if session.canEdit || l.webhookConfigured}<Card title="Webhook"><WebhookCard link={l} onchange={link.set} /></Card>{/if}
 
 	{#if l.trackConversions}
 		<Card title="Conversions" padded={false}><ConversionsTable {code} /></Card>
@@ -120,6 +122,8 @@
 	header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 	h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0; font-size: 28px; font-weight: 400; overflow-wrap: anywhere; }
 	h1 .mono { min-width: 0; }
+	header > div, .grid > :global(*), .grid2 > :global(*), .grid3 > :global(*) { min-width: 0; }
+	header p { overflow-wrap: anywhere; }
 	header p { margin: 6px 0 0; }
 	.grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
 	.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -130,7 +134,7 @@
 	dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
 	dt { color: var(--muted); }
 	dd { margin: 0; }
-	.more { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-	@media (max-width: 1000px) { .grid, .grid2, .grid3 { grid-template-columns: 1fr; } }
+	.more { display: inline-flex; min-height: 24px; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+	@media (max-width: 1000px) { .grid, .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
 	@media (max-width: 640px) { h1 { font-size: 20px; } }
 </style>

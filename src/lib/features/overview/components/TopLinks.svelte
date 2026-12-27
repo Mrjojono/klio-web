@@ -7,8 +7,8 @@
 </script>
 
 {#if links.length}
-	<table class="table">
-		<thead><tr><th>Link</th><th>Destination</th><th class="num">Clicks</th><th class="num">Visitors</th>{#if onfilter}<th></th>{/if}</tr></thead>
+	<table class="table wrap">
+		<thead><tr><th>Link</th><th>Destination</th><th class="num">Clicks</th><th class="num">Visitors</th>{#if onfilter}<th aria-label="Filter"></th>{/if}</tr></thead>
 		<tbody>
 			{#each links as l (l.linkId)}
 				<tr>
@@ -16,7 +16,7 @@
 					<td class="muted ellipsis">{shortUrl(l.targetUrl, 56)}</td>
 					<td class="num">{formatInt(l.clicks)}</td>
 					<td class="num">{formatInt(l.uniqueVisitors)}</td>
-					{#if onfilter}<td class="num"><button type="button" onclick={() => onfilter(l)} aria-label="Show only /{l.code}">Filter</button></td>{/if}
+					{#if onfilter}<td class="num"><button type="button" onclick={() => onfilter(l)} aria-label="Filter by /{l.code}">Filter</button></td>{/if}
 				</tr>
 			{/each}
 		</tbody>
@@ -26,7 +26,8 @@
 {/if}
 
 <style>
+	.wrap { position: relative; }
 	.empty { margin: 0; padding: 20px; font-size: 14px; }
 	a { color: var(--ink); }
-	button { border: 0; background: none; font: inherit; font-size: 13px; color: var(--teal); cursor: pointer; }
+	button { border: 0; background: none; font: inherit; font-size: 13px; color: var(--teal); cursor: pointer; min-height: 24px; }
 </style>

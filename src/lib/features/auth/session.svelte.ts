@@ -14,6 +14,7 @@ class Session {
 	setupRequired = $state(false);
 	setupNeedsAdminKey = $state(false);
 	signupEnabled = $state(false);
+	passwordResetEnabled = $state(false);
 	user = $state<SessionUser | null>(null);
 	superAdmin = $state(false);
 	method = $state<SessionStatus['method']>(null);
@@ -40,6 +41,7 @@ class Session {
 		this.setupRequired = s.setupRequired;
 		this.setupNeedsAdminKey = s.setupNeedsAdminKey;
 		this.signupEnabled = s.signupEnabled;
+		this.passwordResetEnabled = s.passwordResetEnabled;
 		this.user = s.user;
 		this.superAdmin = s.superAdmin;
 		this.method = s.method;

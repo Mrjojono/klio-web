@@ -64,7 +64,7 @@
 				<div>
 					<dt>{k.label}</dt>
 					<dd>{formatInt(k.now)}</dd>
-					<span class="muted">{formatDelta(k.now, k.before) ? `${formatDelta(k.now, k.before)} vs previous period` : 'No earlier clicks to compare'}</span>
+					<dd class="muted delta">{formatDelta(k.now, k.before) ? `${formatDelta(k.now, k.before)} vs previous period` : 'No earlier clicks to compare'}</dd>
 				</div>
 			{/each}
 			<div><dt>Bot clicks filtered out</dt><dd>{formatInt(r.summary.botClicks)}</dd></div>
@@ -135,7 +135,7 @@
 	.kpis div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 18px; }
 	.kpis dt { font-size: 13px; color: var(--muted); }
 	.kpis dd { margin: 4px 0; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
-	.kpis span { font-size: 12px; }
+	.kpis dd.delta { margin: 0; font-size: 12px; font-weight: 400; }
 	.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 	table { width: 100%; border-collapse: collapse; font-size: 14px; }
 	th, td { padding: 8px 16px; text-align: left; }

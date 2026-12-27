@@ -5,12 +5,17 @@
 	let { children }: LayoutProps = $props();
 </script>
 
+<a class="skip" href="#content">Skip to content</a>
+
 <div class="shell">
 	<Sidebar />
-	<main>{@render children()}</main>
+	<main id="content" tabindex="-1">{@render children()}</main>
 </div>
 
 <style>
+	.skip { position: absolute; left: -999px; top: 8px; z-index: 20; padding: 8px 12px; background: var(--ink); color: #fff; border-radius: var(--radius-sm); }
+	.skip:focus { left: 8px; }
+	main:focus { outline: none; }
 	.shell { display: flex; flex-wrap: wrap; min-height: 100vh; }
 	main {
 		flex: 999 1 560px;

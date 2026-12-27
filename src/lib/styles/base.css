@@ -38,6 +38,11 @@ textarea {
 .muted {
 	color: var(--muted);
 }
+/* Dans un fil d'Ariane, un lien se reconnaît autrement que par sa couleur. */
+.crumbs a {
+  text-decoration: underline;
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;

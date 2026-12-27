@@ -43,6 +43,13 @@ textarea {
   text-decoration: underline;
 }
 
+/* Cible tactile d'au moins 24 px. */
+a.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .sr-only {
 	position: absolute;
 	width: 1px;

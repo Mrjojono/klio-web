@@ -12,7 +12,7 @@
 	} = $props();
 </script>
 
-<div class="page">
+<main class="page">
 	<form {onsubmit}>
 		<Logo size={40} />
 		<h1>{title}</h1>
@@ -20,7 +20,7 @@
 		{@render children()}
 		{#if footer}<div class="footer muted">{@render footer()}</div>{/if}
 	</form>
-</div>
+</main>
 
 <style>
 	.page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }

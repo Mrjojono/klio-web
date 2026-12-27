@@ -47,7 +47,8 @@
 		const { country: _country, region: _region, city: _city, ...dimensions } = filters.dimensions;
 		update({ dimensions });
 	}
-	function remove(key: Dimension | 'linkId') {
+	function remove(key: Dimension | 'linkId' | 'area') {
+		if (key === 'area') return update({ area: '' });
 		if (key === 'linkId') return update({ linkId: '' });
 		const dimensions = { ...filters.dimensions };
 		delete dimensions[key];
@@ -71,7 +72,7 @@
 	<ScopeFilter bind:folderId={() => filters.folderId, (v) => update({ folderId: v })} bind:campaignId={() => filters.campaignId, (v) => update({ campaignId: v })} />
 	<Checkbox label="Include bots" bind:checked={() => filters.includeBots, (v) => update({ includeBots: v })} />
 </div>
-<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update({ linkId: '', dimensions: {} })} />
+<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update({ linkId: '', area: '', dimensions: {} })} />
 
 {#if overview.error}
 	<Notice title="Could not load analytics">{overview.error.message}</Notice>

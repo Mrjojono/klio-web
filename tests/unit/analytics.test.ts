@@ -1,3 +1,4 @@
+import { areaKm2, circle, distanceKm, formatArea, MAX_POINTS, parseArea, sample } from '#lib/features/overview/map/area.ts';
 import { describe, expect, it } from 'bun:test';
 import { filterHref, isCurrent, parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
 import { byCountry, cityShare, frame, liveAt, located, placeName, rows, type CountryShape } from '#lib/features/overview/map/places.ts';
@@ -54,6 +55,27 @@ describe('map outlines', () => {
 		expect(jumps).toEqual([]);
 		const [lat, lng] = features.find((f: { properties: { code: string } }) => f.properties.code === 'RU').properties.center;
 		expect(lat > 55 && lat < 68 && lng > 80 && lng < 110).toBe(true);
+	});
+});
+
+describe('map area', () => {
+	const box: [number, number][] = [[-1, 5], [2, 5], [2, 7], [-1, 7]];
+	it('goes to the address and back, refuses anything else', () => {
+		expect(formatArea(box)).toBe('-1,5;2,5;2,7;-1,7');
+		expect(parseArea(formatArea(box))).toEqual(box);
+		expect(formatArea([[190.123, 99], [0, 0], [0, 0], [1, 1]])).toBe('180,85;0,0;1,1');
+		for (const bad of [null, '', '1,1;2,2', 'a,b;1,1;2,2']) expect(parseArea(bad)).toEqual([]);
+		expect(parseState(new URLSearchParams('area=1,1;2')).area).toBe('');
+		expect(parseState(new URLSearchParams(toSearch({ ...parseState(new URLSearchParams()), area: formatArea(box) }))).area).toBe(formatArea(box));
+	});
+	it('measures the ground', () => {
+		expect(distanceKm([2.35, 48.85], [4.85, 45.75])).toBeCloseTo(392, -1);
+		const km = 100;
+		expect(circle([1.2, 6.1], km).every((p) => Math.abs(distanceKm([1.2, 6.1], p) - km) < 0.01)).toBe(true);
+		expect(areaKm2(circle([1.2, 6.1], km)) / (Math.PI * km ** 2)).toBeCloseTo(1, 1);
+	});
+	it('keeps a freehand line within the API limit', () => {
+		expect(sample(Array.from({ length: 900 }, (_, i) => i)).length).toBeLessThanOrEqual(MAX_POINTS);
 	});
 });
 

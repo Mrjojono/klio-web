@@ -6,11 +6,12 @@
 	let { filters, linkCode, onremove, onclear }: {
 		filters: AnalyticsState;
 		linkCode?: string;
-		onremove: (key: Dimension | 'linkId') => void;
+		onremove: (key: Dimension | 'linkId' | 'area') => void;
 		onclear: () => void;
 	} = $props();
 	const chips = $derived([
 		...(filters.linkId ? [{ key: 'linkId' as const, label: 'Link', value: linkCode ? `/${linkCode}` : 'selected' }] : []),
+		...(filters.area ? [{ key: 'area' as const, label: 'Map area', value: 'selected' }] : []),
 		...(Object.entries(filters.dimensions) as [Dimension, string][]).map(([key, v]) => ({
 			key,
 			label: FILTER_LABEL[key],

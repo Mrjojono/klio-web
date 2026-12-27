@@ -1,14 +1,16 @@
 <script lang="ts">
 	import type { FeatureCollection, MultiPolygon } from 'geojson';
 	import type { GeoJSONSource, Map as GlMap, MapLayerMouseEvent, Marker, Popup } from 'maplibre-gl';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { LiveClick } from '#lib/features/live/live.svelte.ts';
 	import { formatInt, formatPercent } from '#lib/utils/format.ts';
 	import countriesUrl from '../map/countries.json?url';
+	import { areaBounds, formatArea, parseArea, type Tool } from '../map/area.ts';
+	import { draw } from '../map/draw.ts';
 	import { byCountry, frame, liveAt, located, placeName, type CountryShape, type LngLat, type Place, type Places, type Row } from '../map/places.ts';
 
 	/** Carte des clics. Fond, villes et polices viennent de la console : aucune requête vers un service de cartes. */
-	let { data, country, city, onselect, live = null, focus = null, onshapes }: {
+	let { data, country, city, onselect, live = null, focus = null, onshapes, area = '', tool = null, onarea, view = 'circles', page = false }: {
 		data: Places;
 		/** Pays et ville filtrés sur la page : la carte s'y place. */
 		country?: string;
@@ -19,6 +21,13 @@
 		/** Ligne survolée dans la liste voisine. */
 		focus?: Row | null;
 		onshapes?: (shapes: Map<string, CountryShape>) => void;
+		/** Zone affichée, et outil de dessin en cours. */
+		area?: string;
+		tool?: Tool | null;
+		onarea?: (area: string) => void;
+		view?: 'circles' | 'heat';
+		/** Carte en pleine page. */
+		page?: boolean;
 	} = $props();
 	const following = $derived(live !== null);
 	const PULSE_MS = 4_000;
@@ -28,7 +37,8 @@
 	let box: HTMLDivElement;
 	let gl = $state.raw<Gl | null>(null);
 	let failed = $state(false);
-	let moved = false;
+	let framed = '';
+	let note = $state('');
 
 	const countries = $derived(new Map(byCountry(data.places).map((p) => [p.countryCode ?? '', p])));
 	const cities = $derived(located(data.places));
@@ -45,7 +55,7 @@
 			if (gone) return;
 			// Le fichier donne [latitude, longitude].
 			const shapes = new Map(outlines.features.flatMap(({ properties: p }) => (p.code ? [[p.code, { center: [p.center[1], p.center[0]] as LngLat, bbox: p.bbox }] as const] : [])));
-			map = tools.createMap(box, outlines);
+			map = tools.createMap(box, outlines, page);
 			map.getCanvas().setAttribute('aria-label', 'Interactive map: arrow keys to move, + and - to zoom');
 			await map.once('load');
 			if (gone) return;
@@ -83,6 +93,7 @@
 		const { map, popup } = ready;
 		const under = (e: MapLayerMouseEvent | { point: MapLayerMouseEvent['point'] }) => map.queryRenderedFeatures(e.point, { layers: ['places', 'countries'] })[0];
 		map.on('mousemove', (e) => {
+			if (tool) return;
 			const hit = under(e);
 			const p = hit?.properties;
 			const code = hit?.layer.id === 'countries' ? ((p?.code as string | null) ?? null) : null;
@@ -102,6 +113,7 @@
 			popup.remove();
 		});
 		map.on('click', async (e) => {
+			if (tool) return;
 			const hit = under(e);
 			if (!hit) return;
 			if (hit.layer.id === 'countries') {
@@ -130,14 +142,64 @@
 			type: 'FeatureCollection',
 			features: cities.map((c) => ({ type: 'Feature', properties: { id: c.id, clicks: c.clicks }, geometry: { type: 'Point', coordinates: c.at } }))
 		});
+		const top = Math.max(1, ...cities.map((c) => c.clicks));
+		(map.getSource('spots') as GeoJSONSource).setData({
+			type: 'FeatureCollection',
+			features: cities.map((c) => ({ type: 'Feature', properties: { weight: Math.sqrt(c.clicks / top) }, geometry: { type: 'Point', coordinates: c.at } }))
+		});
 	});
 
-	// Cadrage : la ville filtrée, le pays filtré, sinon les pays qui ont des clics.
+	$effect(() => {
+		if (gl) gl.tools.setView(gl.map, view);
+	});
+
+	const outlineArea = (points: LngLat[]): FeatureCollection =>
+		points.length ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[...points, points[0]!]] } }] } : { type: 'FeatureCollection', features: [] };
+	$effect(() => {
+		if (gl) (gl.map.getSource('area') as GeoJSONSource).setData(outlineArea(parseArea(area)));
+	});
+	$effect(() => {
+		if (!gl || !tool) return;
+		const { map, popup } = gl;
+		const source = map.getSource('area') as GeoJSONSource;
+		popup.remove();
+		outline(map, null);
+		const kept = parseArea(untrack(() => area));
+		const stop = draw(
+			map,
+			tool,
+			(points, text) => {
+				note = text;
+				source.setData(outlineArea(points.length ? points : kept));
+			},
+			(points) => onarea?.(formatArea(points))
+		);
+		return () => {
+			note = '';
+			stop();
+			source.setData(outlineArea(parseArea(untrack(() => area))));
+		};
+	});
+
+	/** Partie du monde visible à l'écran, comme zone : la sélection sans souris. */
+	export function visibleArea(): string {
+		if (!gl) return '';
+		const b = gl.map.getBounds();
+		return formatArea([[b.getWest(), b.getNorth()], [b.getEast(), b.getNorth()], [b.getEast(), b.getSouth()], [b.getWest(), b.getSouth()]]);
+	}
+
+	// Cadrage : la ville filtrée, le pays filtré, sinon les pays qui ont des clics. Seulement quand le
+	// lieu change : un autre filtre ne déplace pas la carte sous les yeux.
 	$effect(() => {
 		if (!gl) return;
 		const { map, shapes, tools } = gl;
-		const animate = moved && !calm();
-		moved = true;
+		const key = [country, city, following, countries.size > 0].join('|');
+		if (key === framed) return;
+		const first = !framed;
+		const animate = !first && !calm();
+		framed = key;
+		const drawn = first ? parseArea(untrack(() => area)) : [];
+		if (drawn.length) return void map.fitBounds(areaBounds(drawn), { padding: 60, maxZoom: 7, animate: false });
 		const spot = city ? cities[0] : undefined;
 		if (spot) return void map.flyTo({ center: spot.at, zoom: 7, animate });
 		// En direct sans filtre, un clic peut venir de n'importe où : le monde entier reste visible.
@@ -174,12 +236,15 @@
 </script>
 
 {#if failed}<p class="muted">The map could not be loaded: it needs WebGL. The same figures are in the list.</p>{/if}
-<div class="map" class:failed bind:this={box} role="region" aria-label="Map of clicks. The same figures are in the list next to it." aria-busy={!gl && !failed}></div>
+{#if note}<p class="note" role="status">{note}</p>{/if}
+<div class="map" class:page class:failed bind:this={box} role="region" aria-label="Map of clicks. The same figures are in the list next to it." aria-busy={!gl && !failed}></div>
 
 <style>
 	p { margin: 0; font-size: 14px; }
 	.map { height: 460px; isolation: isolate; font: inherit; background: var(--surface); border-radius: var(--radius-sm); overflow: hidden; }
+	.map.page { height: 100%; border-radius: 0; }
 	.map.failed { display: none; }
+	.note { position: absolute; z-index: 2; top: 16px; left: 50%; translate: -50% 0; padding: 6px 12px; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
 	.map :global(.maplibregl-canvas:focus-visible) { outline: 2px solid var(--teal); outline-offset: -2px; }
 	.map :global(.pulse) { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--red); border: 2px solid var(--surface); animation: pulse 4s ease-out both; }
 	@keyframes -global-pulse { 0% { transform: scale(0.2); } 10% { transform: scale(1.5); } 25%, 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
@@ -191,5 +256,5 @@
 	.map :global(.maplibregl-ctrl-group) { border: 1px solid var(--border); background: var(--surface); box-shadow: none; }
 	.map :global(.maplibregl-ctrl-attrib) { font-size: 11px; color: var(--ink-soft); background: var(--surface); }
 	.map :global(.maplibregl-ctrl-attrib a) { color: var(--ink-soft); }
-	@media (max-width: 640px) { .map { height: 320px; } }
+	@media (max-width: 640px) { .map:not(.page) { height: 320px; } }
 </style>

@@ -3511,6 +3511,8 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
                     folderId?: string;
                     campaignId?: string;
                     linkId?: string;
@@ -3681,6 +3683,8 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
                     folderId?: string;
                     campaignId?: string;
                     linkId?: string;
@@ -3751,6 +3755,8 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
                     folderId?: string;
                     campaignId?: string;
                     linkId?: string;
@@ -3809,6 +3815,8 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
                     folderId?: string;
                     campaignId?: string;
                     linkId?: string;
@@ -3897,6 +3905,8 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
                     folderId?: string;
                     campaignId?: string;
                     linkId?: string;
@@ -3939,6 +3949,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analytics/places.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Places of the clicks as CSV (first 10,000) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
+                    from?: string;
+                    to?: string;
+                    includeBots?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    linkId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/clicks.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Clicks across links as CSV, newest first (up to 100,000), without IP address or visitor identifier */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description IANA time zone for days, weeks and months, e.g. Europe/Paris (default: UTC) */
+                    tz?: string;
+                    from?: string;
+                    to?: string;
+                    includeBots?: string;
+                    country?: string;
+                    city?: string;
+                    region?: string;
+                    browser?: string;
+                    os?: string;
+                    device?: string;
+                    refererHost?: string;
+                    variant?: string;
+                    language?: string;
+                    asOrg?: string;
+                    network?: string;
+                    utmSource?: string;
+                    utmMedium?: string;
+                    utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
+                    folderId?: string;
+                    campaignId?: string;
+                    linkId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/analytics/top-links": {
         parameters: {
             query?: never;
@@ -3969,6 +4097,8 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
                     folderId?: string;
                     campaignId?: string;
                     linkId?: string;
@@ -4324,6 +4454,8 @@ export interface paths {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    /** @description Map area: a polygon as "longitude,latitude" points separated by ";". Clicks without a position are left out. */
+                    area?: string;
                     linkId?: string;
                     folderId?: string;
                     campaignId?: string;

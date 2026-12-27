@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { ExpressionSpecification, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
-import { AttributionControl, FullscreenControl, GlobeControl, Map as GlMap, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import { AttributionControl, FullscreenControl, GlobeControl, Map as GlMap, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { FeatureCollection } from 'geojson';
 import fineUrl from './countries-fine.json?url';
@@ -28,6 +28,8 @@ function style(countries: FeatureCollection, css: (token: string) => string): St
 			countries: { type: 'geojson', data: countries, promoteId: 'code' },
 			details: { type: 'geojson', data: EMPTY },
 			places: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 26, clusterMaxZoom: 7, clusterProperties: { clicks: ['+', ['get', 'clicks']] } },
+			spots: { type: 'geojson', data: EMPTY },
+			area: { type: 'geojson', data: EMPTY },
 			focus: { type: 'geojson', data: EMPTY }
 		},
 		layers: [
@@ -50,6 +52,17 @@ function style(countries: FeatureCollection, css: (token: string) => string): St
 				layout: { 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 11, 'symbol-sort-key': ['get', 'zoom'], 'text-padding': 6, 'text-offset': [0, 0.9], 'text-anchor': 'top' },
 				paint: { 'text-color': css('--ink-soft'), 'text-halo-color': surface, 'text-halo-width': 1.4 }
 			},
+			{
+				id: 'heat', type: 'heatmap', source: 'spots', layout: { visibility: 'none' },
+				paint: {
+					'heatmap-weight': ['get', 'weight'],
+					'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 14, 7, 60],
+					'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 1, 7, 1.6],
+					'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(235,216,186,0)', 0.2, 'rgba(226,190,130,0.7)', 0.5, '#c98a3c', 0.8, '#a4482a', 1, '#7a1f18']
+				}
+			},
+			{ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': css('--ink'), 'fill-opacity': 0.08 } },
+			{ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': css('--ink'), 'line-width': 2, 'line-dasharray': [2, 1.5] } },
 			{ id: 'places', type: 'circle', source: 'places', paint: { 'circle-color': css('--linen-ink'), 'circle-opacity': 0.88, 'circle-stroke-color': surface, 'circle-stroke-width': 2, 'circle-radius': radius(1) } },
 			{
 				id: 'counts', type: 'symbol', source: 'places', filter: ['has', 'point_count'],
@@ -64,7 +77,8 @@ function style(countries: FeatureCollection, css: (token: string) => string): St
 /** Du clair au foncé, dans la teinte de la console ; le même dégradé sert à la légende. */
 export const HEAT = ['#c5d6d4', '#3f5a5c'] as const;
 
-export function createMap(container: HTMLElement, countries: FeatureCollection) {
+/** `page` : la carte occupe tout l'écran ; la molette zoome alors sans touche. */
+export function createMap(container: HTMLElement, countries: FeatureCollection, page = false) {
 	setWorkerUrl(new URL(workerUrl, location.href).href);
 	const css = (token: string) => getComputedStyle(container).getPropertyValue(token).trim();
 	const map = new GlMap({
@@ -77,12 +91,13 @@ export function createMap(container: HTMLElement, countries: FeatureCollection) 
 		dragRotate: false,
 		pitchWithRotate: false,
 		// La page continue de défiler sous la souris ou le doigt : zoom avec Ctrl + molette ou à deux doigts.
-		cooperativeGestures: true
+		cooperativeGestures: !page
 	});
 	map.touchZoomRotate.disableRotation();
 	map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 	map.addControl(new GlobeControl(), 'top-right');
-	map.addControl(new FullscreenControl(), 'top-right');
+	if (!page) map.addControl(new FullscreenControl(), 'top-right');
+	map.addControl(new ScaleControl(), 'bottom-left');
 	map.addControl(
 		new AttributionControl({
 			compact: false,
@@ -105,4 +120,8 @@ export function createMap(container: HTMLElement, countries: FeatureCollection) 
 
 export function setMax(map: GlMap, max: number) {
 	map.setPaintProperty('places', 'circle-radius', radius(max));
+}
+
+export function setView(map: GlMap, view: 'circles' | 'heat') {
+	for (const [id, on] of [['heat', view === 'heat'], ['places', view === 'circles'], ['counts', view === 'circles']] as const) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
 }

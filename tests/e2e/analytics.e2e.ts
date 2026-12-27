@@ -287,3 +287,84 @@ test('report: figures to print, and a weekly e-mail to members', async ({ page }
 	await page.getByRole('button', { name: 'Stop' }).click();
 	await expect(page.getByText('No scheduled report yet.')).toBeVisible();
 });
+
+test('full-page map: draw an area, read and export only its figures', async ({ page }) => {
+	await fakeClicks(page);
+	const problems: string[] = [];
+	page.on('pageerror', (e) => problems.push(e.message));
+	const areas: string[] = [];
+	page.on('request', (r) => {
+		const u = new URL(r.url());
+		if (u.pathname === '/api/overview' && u.searchParams.has('area')) areas.push(u.searchParams.get('area')!);
+	});
+	await page.goto('/analytics?device=mobile');
+	await page.getByRole('link', { name: 'Full-page map and tools' }).click();
+	await expect(page).toHaveURL(/\/analytics\/map\?device=mobile/);
+	const map = page.getByRole('region', { name: /^Map of clicks/ });
+	await expect(map).toHaveAttribute('aria-busy', 'false', { timeout: 15_000 });
+	await expect(page.getByText('Everywhere')).toBeVisible();
+	const box = (await map.boundingBox())!;
+	expect(box.height).toBeGreaterThan(500);
+	await page.waitForTimeout(1_000);
+	await page.screenshot({ path: 'test-results/map-page.png' });
+
+	const drag = async (points: [number, number][]) => {
+		const at = ([x, y]: [number, number]) => [box.x + box.width * x, box.y + box.height * y] as const;
+		await page.mouse.move(...at(points[0]!));
+		await page.mouse.down();
+		for (const p of points.slice(1)) await page.mouse.move(...at(p), { steps: 6 });
+		await page.mouse.up();
+	};
+	const inUrl = () => new URL(page.url()).searchParams.get('area') ?? '';
+
+	await page.getByRole('button', { name: 'Select a rectangle' }).click();
+	await expect(page.getByText('Drag from one corner to the other.')).toBeVisible();
+	await drag([[0.3, 0.3], [0.7, 0.7]]);
+	await expect.poll(inUrl).not.toBe('');
+	expect(inUrl().split(';')).toHaveLength(4);
+	await expect(page.getByText('Selected area')).toBeVisible();
+	await expect.poll(() => areas.at(-1)).toBe(inUrl());
+	expect(new URL(page.url()).searchParams.get('device')).toBe('mobile');
+	expect(page.url()).not.toContain('country=');
+	const file = new URL((await page.getByRole('link', { name: 'Clicks (CSV)' }).getAttribute('href'))!, page.url());
+	expect(file.pathname).toBe('/api/analytics/clicks.csv');
+	expect(file.searchParams.get('area')).toBe(inUrl());
+	// Le vrai serveur accepte la zone et l'export.
+	expect((await page.request.get(file.href)).status()).toBe(200);
+	await page.screenshot({ path: 'test-results/map-area.png' });
+
+	const rectangle = inUrl();
+	await page.getByRole('button', { name: 'Select a radius' }).click();
+	await drag([[0.5, 0.5], [0.6, 0.6]]);
+	await expect.poll(inUrl).not.toBe(rectangle);
+	expect(inUrl().split(';').length).toBeGreaterThan(20);
+	const radius = inUrl();
+	await page.getByRole('button', { name: 'Select freehand' }).click();
+	await drag([[0.3, 0.4], [0.5, 0.2], [0.7, 0.5], [0.4, 0.7]]);
+	await expect.poll(inUrl).not.toBe(radius);
+	expect(inUrl().split(';').length).toBeLessThanOrEqual(64);
+
+	const freehand = inUrl();
+	await page.getByRole('button', { name: 'Select a rectangle' }).click();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('button', { name: 'Move the map' })).toHaveAttribute('aria-pressed', 'true');
+	await drag([[0.5, 0.5], [0.55, 0.55]]);
+	expect(inUrl()).toBe(freehand);
+
+	await page.getByRole('button', { name: 'Heat map' }).click();
+	await page.waitForTimeout(500);
+	await page.screenshot({ path: 'test-results/map-heat.png' });
+	await page.getByRole('button', { name: 'Remove the selection' }).click();
+	await expect.poll(inUrl).toBe('');
+	// Sans souris : la partie visible de la carte devient la zone.
+	await page.getByRole('button', { name: 'Select what is on screen' }).press('Enter');
+	await expect.poll(inUrl).not.toBe('');
+	await page.getByRole('button', { name: 'Hide figures' }).click();
+	await expect(page.getByRole('complementary', { name: 'Figures' })).toHaveCount(0);
+
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.getByRole('button', { name: 'Show figures' }).click();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+	await page.screenshot({ path: 'test-results/map-phone.png' });
+	expect(problems).toEqual([]);
+});

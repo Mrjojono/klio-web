@@ -17,7 +17,7 @@ export const RANGES = [
 
 export const sinceDays = (days: number, now = Date.now()) => new Date(now - days * 86_400_000).toISOString();
 
-type Period = { from?: string; to?: string; includeBots?: string; folderId?: string; campaignId?: string; linkId?: string };
+type Period = { from?: string; to?: string; includeBots?: string; folderId?: string; campaignId?: string; linkId?: string; area?: string };
 
 /** Répartition complète d'une dimension, par pages (« See all »). */
 export const getBreakdown = (query: Period & { dimension: string; limit?: number; offset?: number }) =>
@@ -31,10 +31,13 @@ export const getConversionsBy = (query: Period & { dimension: string; limit?: nu
 export const getPlaces = (query: Period) => unwrap(api.GET('/api/analytics/places', { params: { query: query as never } }));
 
 /** Même répartition en fichier, avec les mêmes filtres. */
-export function breakdownCsvUrl(query: Record<string, string | undefined>) {
+export const breakdownCsvUrl = (query: Record<string, string | undefined>) => csvUrl('breakdown', query);
+
+/** Fichier CSV d'une répartition, des lieux ou des clics, avec les filtres de la page. */
+export function csvUrl(kind: 'breakdown' | 'places' | 'clicks', query: Record<string, string | undefined>) {
 	const params = new URLSearchParams();
 	for (const [k, v] of Object.entries(query)) if (v) params.set(k, v);
-	return withWorkspace(`/api/analytics/breakdown.csv?${params}`);
+	return withWorkspace(`/api/analytics/${kind}.csv?${params}`);
 }
 
 /** Liens classés par clics, par pages. */

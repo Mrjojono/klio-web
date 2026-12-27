@@ -1,21 +1,24 @@
 <script lang="ts">
-	import { NETWORK_LABEL } from '#lib/features/links/clickMeta.ts';
+	import { listPlaces } from '#lib/features/places/api.ts';
 	import Icon from '#lib/ui/Icon.svelte';
-	import { FILTER_LABEL, type AnalyticsState, type Dimension } from '../filters.ts';
+	import { resource } from '#lib/utils/resource.svelte.ts';
+	import { FILTER_LABEL, valueLabel, type AnalyticsState, type Dimension, type ScopeKey } from '../filters.ts';
 
 	let { filters, linkCode, onremove, onclear }: {
 		filters: AnalyticsState;
 		linkCode?: string;
-		onremove: (key: Dimension | 'linkId' | 'area') => void;
+		onremove: (key: Dimension | ScopeKey) => void;
 		onclear: () => void;
 	} = $props();
+	const qrPlace = resource(async () => (filters.qrPlaceId ? (await listPlaces({ ids: filters.qrPlaceId })).items[0]?.name : undefined));
 	const chips = $derived([
 		...(filters.linkId ? [{ key: 'linkId' as const, label: 'Link', value: linkCode ? `/${linkCode}` : 'selected' }] : []),
+		...(filters.qrPlaceId ? [{ key: 'qrPlaceId' as const, label: 'QR place', value: qrPlace.data ?? 'selected' }] : []),
 		...(filters.area ? [{ key: 'area' as const, label: 'Map area', value: 'selected' }] : []),
 		...(Object.entries(filters.dimensions) as [Dimension, string][]).map(([key, v]) => ({
 			key,
 			label: FILTER_LABEL[key],
-			value: v === 'unknown' ? 'Unknown' : key === 'network' ? (NETWORK_LABEL[v] ?? v) : v
+			value: valueLabel(key, v)
 		}))
 	]);
 </script>

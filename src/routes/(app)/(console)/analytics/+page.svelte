@@ -11,7 +11,7 @@
 	import ScopeFilter from '#lib/features/overview/components/ScopeFilter.svelte';
 	import TopLinks from '#lib/features/overview/components/TopLinks.svelte';
 	import TrendCard from '#lib/features/overview/components/TrendCard.svelte';
-	import { parseState, periodLabel, toQuery, toSearch, type AnalyticsState, type Dimension } from '#lib/features/overview/filters.ts';
+	import { NO_FILTERS, parseState, periodLabel, toQuery, toSearch, type AnalyticsState, type Dimension, type ScopeKey } from '#lib/features/overview/filters.ts';
 	import type { Places } from '#lib/features/overview/map/places.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -47,9 +47,8 @@
 		const { country: _country, region: _region, city: _city, ...dimensions } = filters.dimensions;
 		update({ dimensions });
 	}
-	function remove(key: Dimension | 'linkId' | 'area') {
-		if (key === 'area') return update({ area: '' });
-		if (key === 'linkId') return update({ linkId: '' });
+	function remove(key: Dimension | ScopeKey) {
+		if (key === 'area' || key === 'linkId' || key === 'qrPlaceId') return update({ [key]: '' });
 		const dimensions = { ...filters.dimensions };
 		delete dimensions[key];
 		update({ dimensions });
@@ -57,7 +56,7 @@
 
 	const PANELS: { title: string; tabs: { key: Dimension; label: string }[] }[] = [
 		{ title: 'Sources', tabs: [{ key: 'refererHost', label: 'Referrers' }, { key: 'utmSource', label: 'UTM source' }, { key: 'utmMedium', label: 'Medium' }, { key: 'utmCampaign', label: 'Campaign' }] },
-		{ title: 'Locations', tabs: [{ key: 'country', label: 'Countries' }, { key: 'region', label: 'Regions' }, { key: 'city', label: 'Cities' }] },
+		{ title: 'Locations', tabs: [{ key: 'country', label: 'Countries' }, { key: 'region', label: 'Regions' }, { key: 'city', label: 'Cities' }, { key: 'cityRisk', label: 'City reliability' }] },
 		{ title: 'Devices', tabs: [{ key: 'device', label: 'Devices' }, { key: 'browser', label: 'Browsers' }, { key: 'os', label: 'Systems' }] },
 		{ title: 'Audience', tabs: [{ key: 'language', label: 'Languages' }, { key: 'asOrg', label: 'Networks' }, { key: 'network', label: 'Network types' }, { key: 'variant', label: 'A/B variants' }] }
 	];
@@ -72,7 +71,7 @@
 	<ScopeFilter bind:folderId={() => filters.folderId, (v) => update({ folderId: v })} bind:campaignId={() => filters.campaignId, (v) => update({ campaignId: v })} />
 	<Checkbox label="Include bots" bind:checked={() => filters.includeBots, (v) => update({ includeBots: v })} />
 </div>
-<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update({ linkId: '', area: '', dimensions: {} })} />
+<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update(NO_FILTERS)} />
 
 {#if overview.error}
 	<Notice title="Could not load analytics">{overview.error.message}</Notice>

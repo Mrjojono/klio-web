@@ -1,6 +1,8 @@
 import { areaKm2, circle, distanceKm, formatArea, MAX_POINTS, parseArea, sample } from '#lib/features/overview/map/area.ts';
 import { describe, expect, it } from 'bun:test';
-import { filterHref, isCurrent, parseState, periodLabel, toQuery, toSearch } from '#lib/features/overview/filters.ts';
+import { credits } from '#lib/features/overview/credits.ts';
+import { parsePosition, showPosition } from '#lib/features/places/position.ts';
+import { filterHref, isCurrent, parseState, periodLabel, toQuery, toSearch, valueLabel } from '#lib/features/overview/filters.ts';
 import { byCountry, cityShare, frame, liveAt, located, placeName, rows, type CountryShape } from '#lib/features/overview/map/places.ts';
 import { spikesByBucket } from '#lib/features/overview/spikes.ts';
 
@@ -12,7 +14,7 @@ describe('analytics filters in the URL', () => {
 		expect(toSearch(parse(''))).toBe('');
 	});
 	it('keeps every filter through a round trip', () => {
-		const s = 'days=30&includeBots=true&folderId=f&linkId=l&country=C%C3%B4te+d%27Ivoire&device=mobile';
+		const s = 'days=30&includeBots=true&folderId=f&linkId=l&qrPlaceId=q&country=C%C3%B4te+d%27Ivoire&device=mobile';
 		expect(parse(toSearch(parse(s)))).toEqual(parse(s));
 		expect(parse(s).dimensions).toEqual({ country: "Côte d'Ivoire", device: 'mobile' });
 	});
@@ -34,6 +36,27 @@ describe('analytics filters in the URL', () => {
 	});
 	it('adds a filter to the current ones', () => expect(filterHref(parse('days=30&country=France'), 'utmSource', 'a&b')).toBe('/analytics?days=30&country=France&utmSource=a%26b'));
 	it('sends filters to the API', () => expect(toQuery(parse('days=1&country=France'), 86_400_000)).toMatchObject({ from: new Date(0).toISOString(), includeBots: 'false', country: 'France', linkId: undefined }));
+});
+
+describe('labels and credits', () => {
+	it('shows codes as words', () => {
+		expect([valueLabel('cityRisk', 'high'), valueLabel('network', 'isp'), valueLabel('city', 'unknown'), valueLabel('city', 'high')]).toEqual(['Often wrong', 'Home / office', 'Unknown', 'high']);
+	});
+	it('credits only the databases in use', () => {
+		expect(credits(['dbip', 'ip2location']).join()).toMatch(/DB-IP.*IP2Location/);
+		expect(credits(['ipapi', 'other'])).toEqual([]);
+	});
+});
+
+describe('position of a QR place', () => {
+	it('reads pasted coordinates and Google Maps addresses', () => {
+		for (const t of ['6.1375, 1.2123', '(6.1375,1.2123)', ' 6.1375 1.2123 ', 'https://www.google.com/maps/place/X/@6.1375,1.2123,15z/data=1']) expect(parsePosition(t)).toEqual({ latitude: 6.1375, longitude: 1.2123 });
+		expect(parsePosition('-33.9, -70')).toEqual({ latitude: -33.9, longitude: -70 });
+	});
+	it('refuses anything else', () => {
+		for (const t of ['', 'Lomé', '6.1', '91, 0', '0, 181', '1, 2, 3', '6,1375 1,2123']) expect(parsePosition(t)).toBeNull();
+	});
+	it('shows what it reads', () => expect(parsePosition(showPosition({ latitude: 6.123456789, longitude: -1.2 }))).toEqual({ latitude: 6.12346, longitude: -1.2 }));
 });
 
 describe('spike marks', () => {

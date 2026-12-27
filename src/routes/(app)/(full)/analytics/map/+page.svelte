@@ -9,9 +9,10 @@
 	import PeriodFilter from '#lib/features/overview/components/PeriodFilter.svelte';
 	import PlaceList from '#lib/features/overview/components/PlaceList.svelte';
 	import ScopeFilter from '#lib/features/overview/components/ScopeFilter.svelte';
-	import { isCurrent, parseState, toQuery, toSearch, type AnalyticsState, type Dimension } from '#lib/features/overview/filters.ts';
+	import { isCurrent, NO_FILTERS, parseState, toQuery, toSearch, type AnalyticsState, type Dimension, type ScopeKey } from '#lib/features/overview/filters.ts';
 	import { areaKm2, parseArea, type Tool } from '#lib/features/overview/map/area.ts';
 	import { rows, type CountryShape, type Place, type Row } from '#lib/features/overview/map/places.ts';
+	import { listPlaces } from '#lib/features/places/api.ts';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import ClickChart from '#lib/ui/ClickChart.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -28,6 +29,10 @@
 	const inside = resource(async () => (filters.area ? getPlaces(toQuery(filters)) : null));
 	const overview = resource(() => getOverview({ ...toQuery(filters), limit: 8 } as never));
 
+	/** Endroits réels des QR codes, à comparer aux positions tirées des adresses IP. */
+	const spots = resource(async () => (await listPlaces({ limit: 100 })).items);
+	let showSpots = $state(true);
+
 	let map = $state<ClickMap>();
 	let shapes = $state.raw<Map<string, CountryShape>>(new Map());
 	let focus = $state.raw<Row | null>(null);
@@ -39,8 +44,8 @@
 	let follow = $state(false);
 	const live = liveClicks(() => {
 		if (!follow || !isCurrent(filters)) return null;
-		const { includeBots, folderId, campaignId, linkId, dimensions } = filters;
-		return { includeBots: String(includeBots), folderId, campaignId, linkId, area: filters.area, ...dimensions };
+		const { includeBots, folderId, campaignId, linkId, qrPlaceId, dimensions } = filters;
+		return { includeBots: String(includeBots), folderId, campaignId, linkId, qrPlaceId, area: filters.area, ...dimensions };
 	});
 
 	function update(patch: Partial<AnalyticsState>) {
@@ -60,9 +65,8 @@
 		const { country: _country, region: _region, city: _city, ...dimensions } = filters.dimensions;
 		update({ dimensions });
 	}
-	function remove(key: Dimension | 'linkId' | 'area') {
-		if (key === 'area') return update({ area: '' });
-		if (key === 'linkId') return update({ linkId: '' });
+	function remove(key: Dimension | ScopeKey) {
+		if (key === 'area' || key === 'linkId' || key === 'qrPlaceId') return update({ [key]: '' });
 		toggle(key, filters.dimensions[key]!);
 	}
 	function select(next: string) {
@@ -84,7 +88,7 @@
 	const PANELS: { title: string; tabs: { key: Dimension; label: string }[] }[] = [
 		{ title: 'Sources', tabs: [{ key: 'refererHost', label: 'Referrers' }, { key: 'utmSource', label: 'UTM source' }, { key: 'utmCampaign', label: 'Campaign' }] },
 		{ title: 'Devices', tabs: [{ key: 'device', label: 'Devices' }, { key: 'browser', label: 'Browsers' }, { key: 'os', label: 'Systems' }] },
-		{ title: 'Audience', tabs: [{ key: 'language', label: 'Languages' }, { key: 'asOrg', label: 'Networks' }, { key: 'region', label: 'Regions' }] }
+		{ title: 'Audience', tabs: [{ key: 'language', label: 'Languages' }, { key: 'asOrg', label: 'Networks' }, { key: 'region', label: 'Regions' }, { key: 'cityRisk', label: 'City reliability' }] }
 	];
 </script>
 
@@ -99,6 +103,7 @@
 		<ScopeFilter bind:folderId={() => filters.folderId, (v) => update({ folderId: v })} bind:campaignId={() => filters.campaignId, (v) => update({ campaignId: v })} />
 		<Checkbox label="Include bots" bind:checked={() => filters.includeBots, (v) => update({ includeBots: v })} />
 		{#if isCurrent(filters)}<Checkbox label="Live clicks" bind:checked={follow} />{/if}
+		{#if spots.data?.length}<Checkbox label="QR places" bind:checked={showSpots} />{/if}
 		<button type="button" class="toggle" aria-expanded={panel} aria-controls="details" onclick={() => (panel = !panel)}>{panel ? 'Hide figures' : 'Show figures'}</button>
 	</header>
 
@@ -106,7 +111,7 @@
 		{#if places.error}
 			<Notice title="Could not load the map">{places.error.message}</Notice>
 		{:else if places.data}
-			<ClickMap bind:this={map} page data={places.data} {country} city={filters.dimensions.city} area={filters.area} {tool} {view} {focus} onselect={selectPlace} onarea={select} live={follow && isCurrent(filters) ? live.items : null} onshapes={(s) => (shapes = s)} />
+			<ClickMap bind:this={map} page data={places.data} {country} city={filters.dimensions.city} area={filters.area} {tool} {view} {focus} spots={showSpots ? (spots.data ?? []) : []} onselect={selectPlace} onarea={select} live={follow && isCurrent(filters) ? live.items : null} onshapes={(s) => (shapes = s)} />
 		{/if}
 		<div class="tools" role="toolbar" aria-label="Map tools" aria-orientation="vertical">
 			{#each TOOLS as t (t.label)}
@@ -125,7 +130,7 @@
 
 	{#if panel}
 		<aside id="details" aria-label="Figures">
-			<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update({ linkId: '', area: '', dimensions: {} })} />
+			<ActiveFilters {filters} linkCode={overview.data?.topLinks.find((l) => l.linkId === filters.linkId)?.code} onremove={remove} onclear={() => update(NO_FILTERS)} />
 			{#if overview.error}
 				<Notice title="Could not load the figures">{overview.error.message}</Notice>
 			{:else if overview.data}

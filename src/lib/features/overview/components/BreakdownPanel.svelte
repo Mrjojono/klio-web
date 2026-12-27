@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { NETWORK_LABEL } from '#lib/features/links/clickMeta.ts';
 	import { formatInt, formatPercent } from '#lib/utils/format.ts';
 	import { breakdownCsvUrl } from '../api.ts';
-	import { DIMENSION_LABEL, toQuery, toSearch, type AnalyticsState, type Dimension } from '../filters.ts';
+	import { DIMENSION_LABEL, toQuery, toSearch, valueLabel, type AnalyticsState, type Dimension } from '../filters.ts';
 	import type { Overview } from '../types.ts';
 
 	/** Une carte, plusieurs dimensions. Cliquer sur une ligne filtre toute la page. */
@@ -20,7 +19,7 @@
 	const total = $derived(Math.max(1, data.summary.clicks));
 	// Aucune donnée connue : dire pourquoi plutôt que « Unknown 100% ».
 	const blank = $derived(!filters.dimensions[current] && rows.every((r) => r.value === 'unknown'));
-	const name = (value: string) => (value === 'unknown' || !value ? 'Unknown' : current === 'network' ? (NETWORK_LABEL[value] ?? value) : value);
+	const name = (value: string) => valueLabel(current, value);
 </script>
 
 <section class="card" aria-label={title}>

@@ -8,6 +8,7 @@
 	import { LINK_STATUS } from '#lib/features/links/status.ts';
 	import type { LinkStatus } from '#lib/features/links/types.ts';
 	import { listMarketingCampaigns } from '#lib/features/marketing/api.ts';
+	import { listPlaces } from '#lib/features/places/api.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
@@ -28,6 +29,8 @@
 	let status = $state<LinkStatus | ''>((params.get('status') as LinkStatus | null) ?? '');
 	let folderId = $state(params.get('folderId') ?? '');
 	let campaignId = $state(params.get('campaignId') ?? '');
+	let qrPlaceId = $state(params.get('qrPlaceId') ?? '');
+	const qrPlace = resource(async () => (qrPlaceId ? (await listPlaces({ ids: qrPlaceId })).items[0]?.name : undefined));
 
 	const folders = resource(listFolders);
 	const campaigns = resource(() => listMarketingCampaigns({ limit: 100 }));
@@ -50,7 +53,8 @@
 		tag: tag.current || undefined,
 		status: status || undefined,
 		folderId: folderId || undefined,
-		campaignId: campaignId || undefined
+		campaignId: campaignId || undefined,
+		qrPlaceId: qrPlaceId || undefined
 	});
 	const filtered = $derived(Object.values(filters).some(Boolean));
 	const links = paged((cursor) => listLinks({ ...filters, cursor }));
@@ -64,7 +68,7 @@
 	});
 
 	function clear() {
-		search = tagInput = status = folderId = campaignId = '';
+		search = tagInput = status = folderId = campaignId = qrPlaceId = '';
 	}
 </script>
 
@@ -87,6 +91,7 @@
 	<Select aria-label="Status" bind:value={status} options={STATUSES} />
 	{#if (folders.data?.length ?? 0) > 0}<Select aria-label="Folder" bind:value={folderId} options={folderOptions} />{/if}
 	{#if (campaigns.data?.items.length ?? 0) > 0}<Select aria-label="Campaign" bind:value={campaignId} options={campaignOptions} />{/if}
+	{#if qrPlaceId}<span class="muted">QR place: {qrPlace.data ?? '…'}</span>{/if}
 	{#if filtered}<Button variant="ghost" size="sm" onclick={clear}>Clear filters</Button>{/if}
 </div>
 
